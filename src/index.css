@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Bengali', sans-serif;
+    background-color: #FCFCFA;
+    color: #18181B;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    background-color: #141416;
+    color: #F4F4F5;
+  }
+}
+
+/* Freeze element-level CSS transitions briefly during root View Transition capture so every surface snaps cleanly into the radial snapshot without color lag */
+html.taverse-theme-switching *,
+html.taverse-theme-switching *::before,
+html.taverse-theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-group(root) {
+  z-index: 1;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(taverse-wave-glow),
+::view-transition-new(taverse-wave-glow) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+::view-transition-group(taverse-wave-glow) {
+  z-index: 9999;
+  pointer-events: none;
+}
+
+::view-transition-new(taverse-wave-glow) {
+  transform-origin: center;
+}
+
+.font-serif {
+  font-family: 'Cormorant Garamond', 'Noto Serif', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Bengali', serif;
+}
+
+.font-sans {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Bengali', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Premium GPU-composited keyframes (transform & opacity only) */
+@keyframes taverse-border-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes taverse-breathe-glow {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes taverse-orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(18px, -16px, 0) scale(1.04);
+  }
+  66% {
+    transform: translate3d(-14px, 12px, 0) scale(0.97);
+  }
+}
+
+@keyframes taverse-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes taverse-wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes taverse-mic-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes taverse-heart-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  45% {
+    transform: scale(1.3);
+  }
+  75% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.taverse-conic-ring {
+  position: relative;
+}
+
+.taverse-conic-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 55deg,
+    rgba(197, 164, 109, 0.75) 110deg,
+    rgba(244, 243, 239, 0.85) 145deg,
+    rgba(154, 109, 46, 0.7) 190deg,
+    transparent 245deg 360deg
+  );
+  animation: taverse-border-spin 6.5s linear infinite;
+  will-change: transform;
+}
+
+.taverse-breathe {
+  animation: taverse-breathe-glow 4.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.taverse-orb-1 {
+  animation: taverse-orb-float 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.taverse-orb-2 {
+  animation: taverse-orb-float 23s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+.taverse-wave-bar {
+  transform-origin: center;
+  animation: taverse-wave-bar 0.85s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.taverse-mic-ring {
+  animation: taverse-mic-ring 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.taverse-heart-pop {
+  animation: taverse-heart-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.taverse-skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.taverse-skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(197, 164, 109, 0.14) 50%,
+    transparent 100%
+  );
+  animation: taverse-shimmer 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.taverse-nav-link {
+  position: relative;
+}
+
+.taverse-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #9A6D2E, #C5A46D);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.taverse-nav-link:hover::after,
+.taverse-nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .taverse-conic-spinner,
+  .taverse-breathe,
+  .taverse-orb-1,
+  .taverse-orb-2,
+  .taverse-wave-bar,
+  .taverse-mic-ring,
+  .taverse-heart-pop,
+  .taverse-skeleton-shimmer::after {
+    animation: none !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #18181B !important;
+    font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Bengali', sans-serif !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  aside,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-surface {
+    background: #FFFFFF !important;
+    color: #18181B !important;
+    border-color: #E4E4E7 !important;
+    box-shadow: none !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

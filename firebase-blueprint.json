@@ -1,0 +1,839 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Account profile, role, language, currency, and privacy settings for a Taverse AI user or guest.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "description": "Account email address (empty string for anonymous guest accounts). Contains PII; strictly owner/admin readable.",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL (strictly https:// or bundled /src/assets/images/ asset).",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "description": "Authorization role. Self-assigned only as guest (anonymous) or registered (verified). Admin role cannot be self-assigned.",
+          "enum": ["guest", "registered", "admin"]
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Whether the account started as a temporary guest or registered account.",
+          "enum": ["guest", "registered"]
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred interface and assistant language (7 supported languages).",
+          "enum": ["en", "hi", "ta", "kn", "te", "bn", "mr"]
+        },
+        "currency": {
+          "type": "string",
+          "description": "Preferred display currency for budget estimates.",
+          "enum": ["INR", "USD", "EUR", "GBP", "JPY"]
+        },
+        "memoryEnabled": {
+          "type": "boolean",
+          "description": "Whether the user permits travel preference memory."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Optional selected travel interest keys for For You ranking.",
+          "maxItems": 12,
+          "items": { "type": "string", "maxLength": 40 }
+        },
+        "interestsPrompted": {
+          "type": "boolean",
+          "description": "True once the user has completed or skipped the one-time Explore travel-vibe quiz."
+        },
+        "historyEnabled": {
+          "type": "boolean",
+          "description": "Optional toggle controlling whether in-app viewed places are recorded (no GPS)."
+        },
+        "viewedPlaces": {
+          "type": "array",
+          "description": "Optional list of recently viewed destination slugs (max 30).",
+          "maxItems": 30,
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "visitedPlaces": {
+          "type": "array",
+          "description": "Optional list of destination slugs marked visited by the user (max 50).",
+          "maxItems": 50,
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "emailVerified": {
+          "type": "boolean",
+          "description": "Snapshot of Firebase email verification status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "role",
+        "accountType",
+        "language",
+        "currency",
+        "memoryEnabled",
+        "emailVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMemory": {
+      "title": "UserMemory",
+      "description": "A single travel preference entry saved by a registered user. Sensitive IDs must not be stored here.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID of the preference entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user owning this memory entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Preference category.",
+          "enum": ["interests", "stay", "transport", "pace", "dietary", "accessibility", "other"]
+        },
+        "key": {
+          "type": "string",
+          "description": "Short label for the preference.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "value": {
+          "type": "string",
+          "description": "Preference value.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["id", "ownerId", "category", "key", "value", "createdAt", "updatedAt"]
+    },
+    "UserFavorite": {
+      "title": "UserFavorite",
+      "description": "A saved destination bookmarked by a registered user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID matching the destination slug.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user owning this bookmark.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destinationSlug": {
+          "type": "string",
+          "description": "URL slug of the destination.",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "destinationName": {
+          "type": "string",
+          "description": "Human-readable name of the destination.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "description": "State or country label.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bookmarked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["id", "ownerId", "destinationSlug", "destinationName", "region", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app alert or trip notification for a registered user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the recipient.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Notification body.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "description": "Notification classification.",
+          "enum": ["info", "advisory", "trip"]
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the user has marked this notification read."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["id", "ownerId", "title", "message", "type", "read", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role lookup record managed by the primary owner admin or claimed once via a pending verified-email admin invite.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Admin verified email address.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name snapshot when granted.",
+          "maxLength": 80
+        },
+        "grantedByUid": {
+          "type": "string",
+          "description": "UID of the primary owner admin who granted or invited this admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteEmail": {
+          "type": "string",
+          "description": "Optional lowercase email referencing the claimed role invite.",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted."
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "RoleInvite": {
+      "title": "RoleInvite",
+      "description": "Email-keyed role invitation managed by the primary owner admin and claimed automatically when the invitee signs in with their verified Google email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase invited email address matching the document ID.",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Invited person's display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Role to apply when the invitee signs in with verified Google email.",
+          "enum": ["admin", "registered"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Invitation lifecycle status.",
+          "enum": ["pending", "accepted", "revoked"]
+        },
+        "invitedByUid": {
+          "type": "string",
+          "description": "UID of the primary owner admin who issued the invite.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invitedByEmail": {
+          "type": "string",
+          "description": "Email of the primary owner admin who issued the invite.",
+          "maxLength": 254
+        },
+        "acceptedByUid": {
+          "type": "string",
+          "description": "Empty string until claimed; set to the verified claimant's UID upon acceptance.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when invited."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "role",
+        "status",
+        "invitedByUid",
+        "invitedByEmail",
+        "acceptedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Read-only privileged action audit record visible only to admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Log entry ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "description": "UID of the admin performing the action.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Action identifier.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when logged."
+        }
+      },
+      "required": ["id", "actorUid", "action", "createdAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "A saved AI travel conversation owned by a verified registered user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID of the chat session.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user owning this conversation.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short conversation title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "description": "Selected language code for this conversation.",
+          "enum": ["auto", "en", "hi", "ta", "kn", "te", "bn", "mr"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation started."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest activity."
+        }
+      },
+      "required": ["id", "ownerId", "title", "language", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message within a user's saved AI travel chat session.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID of the message.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the owner (matches parent chat ownerId).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Parent chat document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Speaker role.",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Message text body.",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "language": {
+          "type": "string",
+          "description": "Language setting active when sent.",
+          "enum": ["auto", "en", "hi", "ta", "kn", "te", "bn", "mr"]
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Optional thumbs-up/down rating for assistant replies.",
+          "enum": ["none", "up", "down"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["id", "ownerId", "chatId", "role", "content", "language", "feedback", "createdAt", "updatedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A saved structured itinerary owned strictly by a verified registered user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "origin": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "durationDays": { "type": "integer", "minimum": 1, "maximum": 14 },
+        "travellers": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "budgetAmount": { "type": "number", "minimum": 0 },
+        "baseCurrency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "JPY"] },
+        "displayCurrency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "JPY"] },
+        "language": { "type": "string", "enum": ["auto", "en", "hi", "ta", "kn", "te", "bn", "mr"] },
+        "interests": { "type": "string", "maxLength": 240 },
+        "transport": { "type": "string", "maxLength": 80 },
+        "stayStyle": { "type": "string", "maxLength": 80 },
+        "pace": { "type": "string", "maxLength": 60 },
+        "specialNeeds": { "type": "string", "maxLength": 240 },
+        "assumptions": { "type": "array", "maxItems": 8, "items": { "type": "string", "maxLength": 240 } },
+        "days": { "type": "array", "maxItems": 14, "items": { "type": "object" } },
+        "shareToken": { "type": "string", "maxLength": 128 },
+        "versionCount": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "title", "summary", "destination", "origin", "startDate",
+        "durationDays", "travellers", "budgetAmount", "baseCurrency", "displayCurrency",
+        "language", "interests", "transport", "stayStyle", "pace", "specialNeeds",
+        "assumptions", "days", "shareToken", "versionCount", "createdAt", "updatedAt"
+      ]
+    },
+    "ItineraryVersion": {
+      "title": "ItineraryVersion",
+      "description": "Immutable version snapshot under a saved trip (latest 20 retained by app).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionNumber": { "type": "integer", "minimum": 1 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "days": { "type": "array", "maxItems": 14, "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "tripId", "versionNumber", "note", "title", "summary", "days", "createdAt"]
+    },
+    "ShareSnapshot": {
+      "title": "ShareSnapshot",
+      "description": "Read-only public share link snapshot keyed by an unguessable token. Excludes owner email and private notes. Expires within 30 days and can be revoked.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 24, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "origin": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "durationDays": { "type": "integer", "minimum": 1, "maximum": 14 },
+        "travellers": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "budgetAmount": { "type": "number", "minimum": 0 },
+        "baseCurrency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "JPY"] },
+        "assumptions": { "type": "array", "maxItems": 8, "items": { "type": "string", "maxLength": 240 } },
+        "days": { "type": "array", "maxItems": 14, "items": { "type": "object" } },
+        "revoked": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "token", "ownerId", "tripId", "title", "summary", "destination", "origin", "startDate",
+        "durationDays", "travellers", "budgetAmount", "baseCurrency", "assumptions", "days",
+        "revoked", "expiresAt", "createdAt", "updatedAt"
+      ]
+    },
+    "Destination": {
+      "title": "Destination",
+      "description": "Curated travel guide for Explore and Destination Details. Published guides are publicly readable; only admins may create, edit, publish, or delete.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 80 },
+        "stateOrRegion": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 60 },
+        "interestTags": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 60 } },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "overview": { "type": "string", "maxLength": 1600 },
+        "imageUrl": {
+          "type": "string",
+          "description": "Empty when no approved photo exists, or safe https:// or bundled /src/assets/images/ asset URL.",
+          "maxLength": 500
+        },
+        "imageFiles": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 240 } },
+        "imageCredits": { "type": "string", "maxLength": 500 },
+        "imageAuthor": { "type": "string", "maxLength": 160 },
+        "imageLicense": { "type": "string", "maxLength": 120 },
+        "imageLicenseUrl": { "type": "string", "maxLength": 500 },
+        "imageSourcePage": { "type": "string", "maxLength": 500 },
+        "imageProvider": { "type": "string", "enum": ["", "wikimedia", "pixabay", "unsplash", "manual"] },
+        "categories": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "enum": ["heritage", "nature", "mountains", "beaches", "spiritual", "food", "wellness", "international"]
+          }
+        },
+        "bestTime": { "type": "string", "maxLength": 120 },
+        "bestMonths": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "enum": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+          }
+        },
+        "daysNeeded": { "type": "string", "maxLength": 40 },
+        "budgetLevel": { "type": "string", "enum": ["", "budget", "midrange", "luxury"] },
+        "estimatedDailyCostInr": { "type": "integer", "minimum": 0 },
+        "idealDays": { "type": "integer", "minimum": 0, "maximum": 30 },
+        "highlights": { "type": "array", "maxItems": 12, "items": { "type": "string" } },
+        "attractions": { "type": "array", "maxItems": 20, "items": { "type": "object" } },
+        "foodItems": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 120 } },
+        "foodNotes": { "type": "string", "maxLength": 800 },
+        "cultureNotes": { "type": "string", "maxLength": 800 },
+        "transportNotes": { "type": "string", "maxLength": 800 },
+        "nearbyPlaces": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 120 } },
+        "stayNotes": { "type": "string", "maxLength": 800 },
+        "costs": { "type": "string", "maxLength": 400 },
+        "tips": { "type": "array", "maxItems": 12, "items": { "type": "string" } },
+        "faqs": { "type": "array", "maxItems": 10, "items": { "type": "object" } },
+        "source": { "type": "string", "maxLength": 200 },
+        "reviewDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "approved", "archived"] },
+        "featured": { "type": "boolean" },
+        "editorsPick": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug", "name", "country", "stateOrRegion", "tagline", "overview", "imageUrl",
+        "categories", "bestMonths", "budgetLevel", "estimatedDailyCostInr", "idealDays",
+        "highlights", "attractions", "foodNotes", "cultureNotes", "transportNotes",
+        "stayNotes", "tips", "faqs", "source", "reviewDate", "featured", "editorsPick",
+        "published", "createdAt", "updatedAt"
+      ]
+    },
+    "KnowledgeDoc": {
+      "title": "KnowledgeDoc",
+      "description": "Admin-curated text/markdown travel knowledge document stored in Firestore for zero-Blaze RAG retrieval. Only status=='approved' docs are publicly readable and eligible for AI answers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "place": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "enum": ["visa", "safety", "transport", "culture", "budget", "season", "food", "guide", "other"] },
+        "language": { "type": "string", "enum": ["en", "hi", "ta", "kn", "te", "bn", "mr"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 15000 },
+        "sourceName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "reviewDate": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "approved", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "title", "place", "topic", "language", "content",
+        "sourceName", "sourceUrl", "reviewDate", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "TravelNote": {
+      "title": "TravelNote",
+      "description": "Private personal travel notes and packing/booking checklists owned strictly by a verified registered user. Never store government IDs, passwords, or payment cards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["packing", "booking", "contacts", "checklist", "other"] },
+        "tripLabel": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "checklist": { "type": "array", "maxItems": 30, "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "category", "tripLabel", "notes", "checklist", "createdAt", "updatedAt"]
+    },
+    "TripGroup": {
+      "title": "TripGroup",
+      "description": "Private trip group containing companion roster and memberUids access list for deterministic expense splitting.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberUids": { "type": "array", "maxItems": 15, "items": { "type": "string" } },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "destination": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "JPY"] },
+        "members": { "type": "array", "maxItems": 15, "items": { "type": "object" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "memberUids", "name", "destination", "currency", "members", "createdAt", "updatedAt"]
+    },
+    "GroupExpense": {
+      "title": "GroupExpense",
+      "description": "A single shared expense recorded inside a trip group with exact deterministic splits.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["stay", "food", "localTransport", "intercityTransport", "activities", "attractions", "shopping", "other"] },
+        "amount": { "type": "number", "minimum": 0.01 },
+        "paidByMemberId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "splitType": { "type": "string", "enum": ["equal", "exact"] },
+        "splits": { "type": "array", "maxItems": 15, "items": { "type": "object" } },
+        "note": { "type": "string", "maxLength": 240 },
+        "expenseDate": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "groupId", "ownerId", "title", "category", "amount", "paidByMemberId",
+        "splitType", "splits", "note", "expenseDate", "createdAt", "updatedAt"
+      ]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Admin-curated FAQ entry stored in Firestore. Only status=='approved' items are publicly readable and eligible for AI answers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["draft", "approved", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "question", "answer", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles, roles, language, currency, and memory toggle. Strictly owner/admin readable."
+    },
+    "/users/{userId}/memory/{memoryId}": {
+      "schema": { "$ref": "#/entities/UserMemory" },
+      "description": "Private saved travel preferences for registered verified users only."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/UserFavorite" },
+      "description": "Saved destination bookmarks for registered verified users only."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Private alerts and read status for registered verified users."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/TravelNote" },
+      "description": "Private personal travel notes and checklists readable and writable strictly by the verified owner."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted RBAC admin lookup collection. Primary owner admin manages promotions/demotions; verified invitees may claim their own pending admin invite once."
+    },
+    "/roleInvites/{inviteEmail}": {
+      "schema": { "$ref": "#/entities/RoleInvite" },
+      "description": "Pending, accepted, and revoked role invitations keyed by exact lowercase email address. Only primary owner lists/creates/revokes/deletes; verified invitee can read and claim their own exact email."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Privileged action logs. Readable by admins only; clients cannot write."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Saved AI travel conversations owned strictly by verified registered users."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a saved chat session; master-gated on parent chat ownerId."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Saved structured itineraries owned strictly by verified registered users."
+    },
+    "/trips/{tripId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/ItineraryVersion" },
+      "description": "Immutable version history snapshots under a saved trip; master-gated on parent trip ownerId."
+    },
+    "/shares/{token}": {
+      "schema": { "$ref": "#/entities/ShareSnapshot" },
+      "description": "Read-only shareable trip snapshots accessible only by unguessable token when unrevoked and unexpired. Listing is strictly denied."
+    },
+    "/destinations/{slug}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Published travel guides readable by everyone; drafts and all writes strictly restricted to verified admins."
+    },
+    "/knowledgeDocs/{docId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDoc" },
+      "description": "Approved travel knowledge documents readable for AI retrieval and citations; drafts, archived items, and all writes strictly restricted to verified admins."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FAQ" },
+      "description": "Approved FAQs readable for AI retrieval; drafts and all writes restricted to verified admins."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/TripGroup" },
+      "description": "Private trip groups accessible only to verified UIDs listed in memberUids."
+    },
+    "/groups/{groupId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/GroupExpense" },
+      "description": "Shared trip expenses master-gated on parent group memberUids."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+﻿id,category,question,answer,status
+faq-01,Website,What is Taverse AI?,Taverse AI is a travel planning website with an AI assistant that helps you discover places and plan trips.,draft
+faq-02,Website,Is Taverse AI free?,"Yes. There are no subscriptions, paid plans or ads. Fair usage limits may apply.",draft
+faq-03,Website,Do I need an account?,You can explore as a guest. Sign in to keep your trips saved.,draft
+faq-04,Website,How can I sign in?,You can use Google or email and password.,draft
+faq-05,Website,I forgot my password. What should I do?,Use the Forgot password option on the login page.,draft
+faq-06,Website,Which places do you cover?,I cover only the places added and approved by our admin. Ask me to list them.,draft
+faq-07,Website,Can I book hotels or flights here?,No. Taverse AI does not take bookings or payments.,draft
+faq-08,Website,How do I report wrong information?,Use the Contact page and tell us the place and what looks wrong.,draft
+faq-09,Assistant,Who are you?,"I am the Taverse AI travel assistant. I am an AI, not a human.",draft
+faq-10,Assistant,What can you do?,"I can tell you about covered places, compare them and help you plan a trip.",draft
+faq-11,Assistant,Where does your information come from?,Travel information comes from content our admin has added and approved.,draft
+faq-12,Assistant,Can you make mistakes?,"Yes. Please confirm timings, prices and entry rules with official sources before you travel.",draft
+faq-13,Assistant,Why can't you answer about some places?,Those places have not been added and approved yet.,draft
+faq-14,Assistant,How should I ask for a trip plan?,"Tell me the destination, number of days, budget, who is travelling and what you enjoy.",draft
+faq-15,Travel,How do I plan a trip?,"Choose a destination, set your dates and budget, check how to reach it, then book stay and transport on trusted sites.",draft
+faq-16,Travel,What should I pack?,"Carry ID, personal medicines, a phone charger, water, comfortable shoes and clothes suited to the weather.",draft
+faq-17,Travel,How can I save money while travelling?,"Book early, compare options, travel outside peak dates and use public transport where practical.",draft
+faq-18,Travel,What should I keep in mind for solo travel?,"Share your plan with someone you trust, keep emergency contacts handy and arrive at new places in daylight when possible.",draft
+faq-19,Travel,How can I avoid travel scams?,"Use trusted providers, agree fares before starting, and never share OTPs or bank PINs.",draft
+faq-20,Travel,What should I do at temples and religious places?,"Dress modestly, follow posted rules, remove footwear where required and ask before taking photos.",draft
+faq-21,Travel,How can I travel responsibly?,"Do not litter, respect local customs, save water and do not feed or disturb wildlife.",draft
+faq-22,Travel,What number do I call in an emergency in India?,"Call 112, the national emergency number.",draft
+faq-23,Website,How do you recommend places?,I match your chosen interests with places our admin has approved.,draft
+faq-24,Website,Can I change my interests?,Yes. You can change or reset them in your profile.,draft
+faq-25,Assistant,Can you show me pictures of a place?,"Yes, when the admin has added photos for that place.",draft
+faq-26,Website,Where do the photos come from?,"Photos come from openly licensed or permitted online sources, with credit shown.",draft
+faq-27,Website,What activity do you remember?,"Your interests and the places you view, save or mark as visited. You can reset this.",draft

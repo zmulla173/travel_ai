@@ -1,0 +1,6 @@
+{
+  "name": "Taverse AI",
+  "description": "AI-powered travel planning and discovery website, India first and worldwide.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
