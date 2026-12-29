@@ -18,6 +18,10 @@ export function scrubMonitoringText(raw: unknown, maxLength = 240): string {
     // Strip bearer/JWT-like tokens
     .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [redacted]')
     .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(?:\.[A-Za-z0-9_-]*)?/g, '[redacted-token]')
+    // Strip Google/Gemini/Pinecone API keys and Api-Key headers
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted-api-key]')
+    .replace(/pcsk_[0-9A-Za-z_-]{10,}/g, '[redacted-api-key]')
+    .replace(/(api[-_]?key|x-goog-api-key|key)\s*[:=]\s*[^\s&"',;]+/gi, '$1=[redacted]')
     // Strip email addresses
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]')
     // Strip URL query strings and hashes
@@ -26,6 +30,11 @@ export function scrubMonitoringText(raw: unknown, maxLength = 240): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
+}
+
+export function scrubServerLog(raw: unknown): string {
+  const text = raw instanceof Error ? `${raw.name}: ${raw.message}` : String(raw || '');
+  return scrubMonitoringText(text, 320);
 }
 
 export function scrubRoutePath(raw: unknown): string {

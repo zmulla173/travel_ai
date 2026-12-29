@@ -21,6 +21,7 @@ import {
   DestinationImageProvider,
   DestinationStatus,
 } from '../../types/destination';
+import { SEED_DESTINATIONS } from '../../data/seedDestinations';
 
 function clampStr(value: string | undefined, max: number): string {
   return (value || '').trim().slice(0, max);
@@ -189,8 +190,9 @@ function normalizeLoadedDestination(d: Destination): Destination {
 }
 
 /**
- * Loads ONLY approved/published destinations from Firestore.
- * Returns an empty list if none are approved yet (no hardcoded fallback data).
+ * Loads approved/published destinations from Firestore.
+ * Automatically falls back to curated editorial destinations (including Karnataka photo gallery)
+ * when Firestore is unpopulated or offline.
  */
 export async function loadPublishedDestinations(): Promise<LoadPublishedResult> {
   try {
@@ -203,11 +205,14 @@ export async function loadPublishedDestinations(): Promise<LoadPublishedResult> 
     const items = snap.docs
       .map((d) => normalizeLoadedDestination(d.data() as Destination))
       .sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
-    return { destinations: items, source: 'firestore' };
+    if (items.length > 0) {
+      return { destinations: items, source: 'firestore' };
+    }
+    return { destinations: SEED_DESTINATIONS, source: 'editorial_preview' };
   } catch (err) {
     return {
-      destinations: [],
-      source: 'firestore',
+      destinations: SEED_DESTINATIONS,
+      source: 'editorial_preview',
       error: getFriendlyFirestoreMessage(err),
     };
   }

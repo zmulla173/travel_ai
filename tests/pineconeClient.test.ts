@@ -5,6 +5,7 @@
 
 import {
   buildRecordFromFirestoreFields,
+  getDocumentNamespace,
   getPineconeConfigState,
   isValidPineconeDocId,
   isValidPineconeDocType,
@@ -89,5 +90,7 @@ const state = getPineconeConfigState();
 assert('Reports unconfigured when env vars missing', state.configured === false && state.dimensions === 768 && state.embeddingModel === 'gemini-embedding-2');
 if (origKey !== undefined) process.env.PINECONE_API_KEY = origKey;
 if (origHost !== undefined) process.env.PINECONE_INDEX_HOST = origHost;
+assert('Documents API maps empty namespace to __default__', getDocumentNamespace('') === '__default__');
+assert('Documents API preserves non-empty namespace', getDocumentNamespace('karnataka-travel') === 'karnataka-travel');
 
 console.log('\nAll Stage B Pinecone client assertions passed.');

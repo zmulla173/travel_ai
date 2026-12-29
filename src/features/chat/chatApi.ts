@@ -1,9 +1,23 @@
 import { auth } from '../../lib/firebase';
+import { reportClientError } from '../../lib/errorMonitor';
 import { SupportedCurrency } from '../../types/account';
 import { ChatLanguage, ChatUsageSnapshot } from '../../types/chat';
 import { KnowledgeCitation } from '../../types/knowledge';
 
 const GUEST_SESSION_STORAGE_KEY = 'taverse_guest_session_id';
+
+function getFriendlyHttpError(status: number): string {
+  if (status === 404) {
+    return 'The travel assistant service could not be reached right now. Please try again in a moment.';
+  }
+  if (status === 429) {
+    return 'Too many requests right now. Please wait a moment and try again.';
+  }
+  if (status >= 500) {
+    return 'The travel assistant is temporarily unavailable. Please try again shortly.';
+  }
+  return 'Unable to complete your request right now. Please try again.';
+}
 
 export function getGuestSessionId(): string {
   try {
@@ -89,22 +103,34 @@ export async function streamChatReply(req: StreamChatRequest): Promise<void> {
     if (error instanceof DOMException && error.name === 'AbortError') {
       return;
     }
-    req.onError('Could not reach the AI server. Please check your connection and try again.');
+    reportClientError(error, 'ChatNetworkError');
+    req.onError('Could not reach the travel assistant right now. Please check your connection and tap Retry.');
     return;
   }
 
   if (!response.ok) {
     try {
       const payload = (await response.json()) as { error?: string; usage?: ChatUsageSnapshot };
-      req.onError(payload.error || 'Request failed.', payload.usage);
+      if (response.status >= 500 || response.status === 404) {
+        reportClientError(
+          `Chat API HTTP ${response.status}: ${payload.error || 'unknown'}`,
+          'ChatApiHttpError',
+        );
+      }
+      req.onError(payload.error || getFriendlyHttpError(response.status), payload.usage);
     } catch {
-      req.onError(`Server returned error (${response.status}).`);
+      reportClientError(
+        `Chat API returned non-JSON HTTP ${response.status} on /api/chat/stream`,
+        'ChatApiNotFoundOrProxyError',
+      );
+      req.onError(getFriendlyHttpError(response.status));
     }
     return;
   }
 
   if (!response.body) {
-    req.onError('Streaming response was empty.');
+    reportClientError('Empty SSE stream body from /api/chat/stream', 'ChatStreamEmpty');
+    req.onError('The assistant returned an empty response. Please tap Retry.');
     return;
   }
 
@@ -140,7 +166,9 @@ export async function streamChatReply(req: StreamChatRequest): Promise<void> {
         req.onDone?.(parsed.usage as ChatUsageSnapshot | undefined);
       } else if (eventName === 'error') {
         req.onError(
-          typeof parsed.message === 'string' ? parsed.message : 'The AI stream ended with an error.',
+          typeof parsed.message === 'string'
+            ? parsed.message
+            : 'The assistant ran into a temporary issue. Please tap Retry.',
           parsed.usage as ChatUsageSnapshot | undefined,
         );
       }
@@ -169,6 +197,7 @@ export async function streamChatReply(req: StreamChatRequest): Promise<void> {
     if (error instanceof DOMException && error.name === 'AbortError') {
       return;
     }
-    req.onError('The connection dropped while receiving the reply. Please try again.');
+    reportClientError(error, 'ChatStreamInterrupted');
+    req.onError('The connection dropped while receiving the reply. Please tap Retry.');
   }
 }

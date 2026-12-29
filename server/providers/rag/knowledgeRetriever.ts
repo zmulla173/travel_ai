@@ -1,6 +1,4 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { readFirebaseAppletConfig } from '../../config/firebaseConfig.ts';
 
 export interface ApprovedKnowledgeDoc {
   id: string;
@@ -42,10 +40,6 @@ interface RawChunk {
   reviewDate: string;
   text: string;
 }
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const CONFIG_PATH = path.resolve(__dirname, '../../../firebase-applet-config.json');
 
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes so admin approvals apply quickly while protecting quota
 const MAX_CHUNK_CHARS = 1100;
@@ -123,20 +117,6 @@ let cachedChunks: RawChunk[] = [];
 let cachedDocCount = 0;
 let lastLoadedAt: string | null = null;
 let cacheExpiresAt = 0;
-
-function readFirebaseConfig(): { projectId: string; firestoreDatabaseId: string } | null {
-  try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf-8');
-    const parsed = JSON.parse(raw) as { projectId?: string; firestoreDatabaseId?: string };
-    if (!parsed.projectId || !parsed.firestoreDatabaseId) return null;
-    return {
-      projectId: parsed.projectId,
-      firestoreDatabaseId: parsed.firestoreDatabaseId,
-    };
-  } catch {
-    return null;
-  }
-}
 
 function extractStringField(fields: Record<string, unknown>, key: string): string {
   const field = fields[key] as { stringValue?: unknown } | undefined;
@@ -258,7 +238,7 @@ async function loadApprovedChunks(forceRefresh = false): Promise<RawChunk[]> {
     return cachedChunks;
   }
 
-  const cfg = readFirebaseConfig();
+  const cfg = readFirebaseAppletConfig();
   if (!cfg) return [];
 
   const queryUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(

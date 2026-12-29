@@ -1,4 +1,5 @@
 import { auth } from '../../lib/firebase';
+import { reportClientError } from '../../lib/errorMonitor';
 import { getGuestSessionId } from '../chat/chatApi';
 import {
   ExchangeRatesPayload,
@@ -7,6 +8,16 @@ import {
   TripProposal,
   TripUsageSnapshot,
 } from '../../types/trip';
+
+function getFriendlyTripHttpError(status: number, fallback: string): string {
+  if (status === 404) {
+    return 'The trip planner service could not be reached right now. Please try again in a moment.';
+  }
+  if (status === 429) {
+    return 'Too many planning requests right now. Please wait a moment and try again.';
+  }
+  return fallback;
+}
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
@@ -78,7 +89,12 @@ export async function generateItineraryApi(input: TripInput): Promise<GenerateIt
     usage?: TripUsageSnapshot;
   };
   if (!resp.ok || !payload.itinerary) {
-    const err = new Error(payload.error || 'Unable to generate itinerary right now.') as Error & {
+    if (resp.status >= 500 || resp.status === 404) {
+      reportClientError(`Trip generate HTTP ${resp.status}`, 'TripApiError');
+    }
+    const err = new Error(
+      payload.error || getFriendlyTripHttpError(resp.status, 'Unable to generate itinerary right now.'),
+    ) as Error & {
       usage?: TripUsageSnapshot;
     };
     err.usage = payload.usage;
@@ -112,7 +128,12 @@ export async function regenerateDayApi(
     error?: string;
   };
   if (!resp.ok || !payload.day) {
-    const err = new Error(payload.error || 'Unable to regenerate that day right now.') as Error & {
+    if (resp.status >= 500 || resp.status === 404) {
+      reportClientError(`Trip regenerate-day HTTP ${resp.status}`, 'TripApiError');
+    }
+    const err = new Error(
+      payload.error || getFriendlyTripHttpError(resp.status, 'Unable to regenerate that day right now.'),
+    ) as Error & {
       usage?: TripUsageSnapshot;
     };
     err.usage = payload.usage;
@@ -148,7 +169,13 @@ export async function proposeChangeApi(
     error?: string;
   };
   if (!resp.ok || !payload.proposal) {
-    const err = new Error(payload.error || 'Unable to prepare a proposed change right now.') as Error & {
+    if (resp.status >= 500 || resp.status === 404) {
+      reportClientError(`Trip propose-change HTTP ${resp.status}`, 'TripApiError');
+    }
+    const err = new Error(
+      payload.error ||
+        getFriendlyTripHttpError(resp.status, 'Unable to prepare a proposed change right now.'),
+    ) as Error & {
       usage?: TripUsageSnapshot;
     };
     err.usage = payload.usage;

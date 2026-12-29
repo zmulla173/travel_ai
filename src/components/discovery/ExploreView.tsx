@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Compass,
   GitCompareArrows,
+  Globe,
   Heart,
   MapPin,
   RefreshCw,
@@ -53,6 +54,9 @@ import {
   WordRevealHeading,
 } from '../motion/MotionPrimitives';
 import { DestinationDetailView } from './DestinationDetailView';
+import { DestinationImage } from './DestinationImage';
+import { CountryExplorerPanel } from './CountryExplorerPanel';
+import { PlaceDiscoveryPanel } from './PlaceDiscoveryPanel';
 import { PhotoCredit } from './PhotoCredit';
 import { InterestPicker } from '../account/InterestPicker';
 import {
@@ -104,6 +108,9 @@ export function ExploreView({
   const [selectedBudget, setSelectedBudget] = useState<BudgetLevel | 'all'>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [savedOnly, setSavedOnly] = useState(false);
+
+  const [exploreMode, setExploreMode] = useState<'guides' | 'countries' | 'places'>('guides');
+  const [placeDiscoveryQuery, setPlaceDiscoveryQuery] = useState('');
 
   const [selectedDetail, setSelectedDetail] = useState<Destination | null>(null);
   const [compareList, setCompareList] = useState<Destination[]>([]);
@@ -518,6 +525,74 @@ export function ExploreView({
         </div>
       </ScrollReveal>
 
+      {/* Discovery Mode Switcher */}
+      <div
+        role="tablist"
+        aria-label="Explore sections"
+        className="flex flex-wrap items-center gap-2 border-b border-[#D8C5A5]/60 dark:border-[#3A352C] pb-4"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={exploreMode === 'guides'}
+          onClick={() => setExploreMode('guides')}
+          className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
+            exploreMode === 'guides'
+              ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
+              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+          }`}
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span>Curated Guides</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={exploreMode === 'countries'}
+          onClick={() => setExploreMode('countries')}
+          className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
+            exploreMode === 'countries'
+              ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
+              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+          }`}
+        >
+          <Globe className="w-3.5 h-3.5" />
+          <span>Explore Countries</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={exploreMode === 'places'}
+          onClick={() => setExploreMode('places')}
+          className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
+            exploreMode === 'places'
+              ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
+              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+          }`}
+        >
+          <MapPin className="w-3.5 h-3.5" />
+          <span>Discover Places &amp; Attractions</span>
+        </button>
+      </div>
+
+      {exploreMode === 'countries' ? (
+        <CountryExplorerPanel
+          onPlanTrip={onPlanTrip}
+          onDiscoverPlace={(placeQuery) => {
+            setPlaceDiscoveryQuery(placeQuery);
+            setExploreMode('places');
+          }}
+        />
+      ) : exploreMode === 'places' ? (
+        <PlaceDiscoveryPanel
+          initialQuery={placeDiscoveryQuery}
+          onPlanTrip={onPlanTrip}
+        />
+      ) : (
+        <>
+
       {/* Multi-Step Wikimedia Commons Image MCQ Quiz (Auto-opens once only; quiet Edit Vibes bar afterward) */}
       {quizInitKey === null ? (
         <div
@@ -613,13 +688,12 @@ export function ExploreView({
                           className="relative aspect-[4/3] w-full overflow-hidden block text-left bg-[#EFE6D5] dark:bg-[#24221D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C5A46D]"
                         >
                           {safeImg ? (
-                            <img
+                            <DestinationImage
                               src={safeImg}
+                              fallbackUrls={dest.imageFiles}
                               alt={`${dest.name}${dest.district ? `, ${dest.district}` : ''}`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
                               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                              placeholderTitle={dest.name}
                             />
                           ) : (
                             <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#C5A46D] px-4 text-center">
@@ -921,13 +995,12 @@ export function ExploreView({
                       className="aspect-[4/3] overflow-hidden relative w-full block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9A6D2E] bg-[#EFE6D5] dark:bg-[#24221D]"
                     >
                       {sanitizeSafeImageUrl(dest.imageUrl, '') ? (
-                        <img
+                        <DestinationImage
                           src={sanitizeSafeImageUrl(dest.imageUrl, '')}
+                          fallbackUrls={dest.imageFiles}
                           alt={`${dest.name}${dest.stateOrRegion ? `, ${dest.stateOrRegion}` : ''}`}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          placeholderTitle={dest.name}
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#C5A46D] px-4 text-center">
@@ -1221,6 +1294,8 @@ export function ExploreView({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

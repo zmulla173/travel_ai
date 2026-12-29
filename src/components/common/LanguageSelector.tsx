@@ -8,9 +8,14 @@ import { EASE_LUXURY } from '../motion/MotionPrimitives';
 interface LanguageSelectorProps {
   compact?: boolean;
   align?: 'left' | 'right';
+  placement?: 'top' | 'bottom';
 }
 
-export function LanguageSelector({ compact = false, align = 'right' }: LanguageSelectorProps) {
+export function LanguageSelector({
+  compact = false,
+  align = 'right',
+  placement = 'bottom',
+}: LanguageSelectorProps) {
   const { language, setLanguage, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -72,11 +77,13 @@ export function LanguageSelector({ compact = false, align = 'right' }: LanguageS
           <motion.div
             role="listbox"
             aria-label={t.common.chooseLanguage}
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            initial={{ opacity: 0, y: placement === 'top' ? -6 : 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            exit={{ opacity: 0, y: placement === 'top' ? -4 : 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: EASE_LUXURY }}
-            className={`hidden sm:block absolute top-full mt-2 w-56 rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 shadow-xl py-1.5 z-50 ${
+            className={`hidden sm:block absolute ${
+              placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+            } w-56 rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 shadow-xl py-1.5 z-50 ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
           >

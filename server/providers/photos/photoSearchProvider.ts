@@ -1,3 +1,5 @@
+import { DiscoveryTtlCache } from '../discovery/discoveryCache.ts';
+
 export type PhotoProvider = 'wikimedia' | 'pixabay' | 'unsplash';
 export type PhotoSearchMode = 'auto' | PhotoProvider;
 
@@ -14,6 +16,9 @@ export interface PhotoSearchResult {
   creditText: string;
   width: number;
   height: number;
+  downloadLocation?: string;
+  ephemeralUrl?: boolean;
+  verifiedMatch?: boolean;
 }
 
 export interface PhotoProviderAvailability {
@@ -33,11 +38,16 @@ export interface PhotoSearchResponse {
 
 const SAFE_HTTPS_URL_PATTERN = /^https:\/\/[a-zA-Z0-9\-._~:/?#@!$&()*+,;=%]+$/;
 const MAX_URL_LENGTH = 500;
-const REQUEST_TIMEOUT_MS = 8000;
-const WIKIMEDIA_USER_AGENT = 'TaverseAI/1.0 (https://taverse.ai; Karnataka travel guide)';
+const MAX_LIVE_URL_LENGTH = 1400;
+const REQUEST_TIMEOUT_MS = 3500;
+const WIKIMEDIA_USER_AGENT = 'TaverseAI/1.0 (https://taverse.app; travel discovery)';
 const ALLOWED_WIKIMEDIA_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const NON_PHOTO_TITLE_PATTERN =
-  /\b(map|locator|logo|icon|flag|coat of arms|seal|diagram|chart|graph|signature|stamp|poster|banner|emblem|sketch|plan|layout|route|census)\b/i;
+  /\b(map|locator|logo|icon|flag|coat of arms|seal|diagram|chart|graph|signature|stamp|poster|banner|emblem|sketch|plan|layout|route|census|svg)\b/i;
+
+// Keep Pixabay cached strictly under 24h per API terms; Wikimedia/Unsplash safe for 10h too.
+const PHOTO_CACHE_TTL_MS = 10 * 60 * 60 * 1000;
+const photoQueryCache = new DiscoveryTtlCache<PhotoSearchResponse>(300);
 
 function isConfiguredSecret(value: string | undefined, placeholderPrefix: string): boolean {
   const trimmed = (value || '').trim();
@@ -58,6 +68,13 @@ export function isSafeHttpsPhotoUrl(url: unknown): url is string {
   if (typeof url !== 'string') return false;
   const trimmed = url.trim();
   if (!trimmed || trimmed.length > MAX_URL_LENGTH) return false;
+  return SAFE_HTTPS_URL_PATTERN.test(trimmed);
+}
+
+export function isSafeLiveHttpsPhotoUrl(url: unknown): url is string {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > MAX_LIVE_URL_LENGTH) return false;
   return SAFE_HTTPS_URL_PATTERN.test(trimmed);
 }
 
@@ -157,9 +174,9 @@ function mapWikimediaPagesToResults(
     const height = Number(info.thumbheight || info.height || 0);
     if ((info.width || 0) < 400) continue;
 
-    const candidateUrl = isSafeHttpsPhotoUrl(info.thumburl)
+    const candidateUrl = isSafeLiveHttpsPhotoUrl(info.thumburl)
       ? info.thumburl.trim()
-      : isSafeHttpsPhotoUrl(info.url)
+      : isSafeLiveHttpsPhotoUrl(info.url)
         ? info.url.trim()
         : '';
     if (!candidateUrl) continue;
@@ -168,9 +185,9 @@ function mapWikimediaPagesToResults(
     const fallbackSourcePage = rawFile
       ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(rawFile)}`
       : '';
-    const sourcePage = isSafeHttpsPhotoUrl(info.descriptionurl)
+    const sourcePage = isSafeLiveHttpsPhotoUrl(info.descriptionurl)
       ? info.descriptionurl.trim()
-      : isSafeHttpsPhotoUrl(fallbackSourcePage)
+      : isSafeLiveHttpsPhotoUrl(fallbackSourcePage)
         ? fallbackSourcePage
         : '';
     const meta = info.extmetadata || {};
@@ -179,7 +196,7 @@ function mapWikimediaPagesToResults(
       stripHtml(meta.LicenseShortName?.value, 120) ||
       stripHtml(meta.UsageTerms?.value, 120) ||
       'Wikimedia Commons License';
-    const licenseUrl = isSafeHttpsPhotoUrl(meta.LicenseUrl?.value)
+    const licenseUrl = isSafeLiveHttpsPhotoUrl(meta.LicenseUrl?.value)
       ? meta.LicenseUrl.value.trim()
       : '';
     const cleanTitle =
@@ -203,7 +220,7 @@ function mapWikimediaPagesToResults(
   return results;
 }
 
-async function searchWikimediaViaWikipediaFallback(
+async function fetchWikipediaArticlePhotos(
   query: string,
   limit: number,
 ): Promise<PhotoSearchResult[]> {
@@ -221,7 +238,7 @@ async function searchWikimediaViaWikipediaFallback(
 
   const wpParams = new URLSearchParams({
     action: 'query',
-    titles: titles.join('|'),
+    titles: titles.slice(0, 8).join('|'),
     prop: 'pageimages',
     piprop: 'name',
     redirects: '1',
@@ -230,23 +247,35 @@ async function searchWikimediaViaWikipediaFallback(
   const wpData = (await fetchJsonWithTimeout(
     `https://en.wikipedia.org/w/api.php?${wpParams.toString()}`,
     { headers: { 'User-Agent': WIKIMEDIA_USER_AGENT, Accept: 'application/json' } },
-  )) as WikimediaResponse;
+  )) as {
+    query?: {
+      pages?: Record<
+        string,
+        {
+          pageimage?: string;
+        }
+      >;
+    };
+  };
 
-  const fileNames = Array.from(
-    new Set(
-      Object.values(wpData.query?.pages || {})
-        .map((p) => p.pageimage)
-        .filter((name): name is string => Boolean(name && !NON_PHOTO_TITLE_PATTERN.test(name))),
-    ),
-  );
-  if (fileNames.length === 0) return [];
+  const collectedFiles: string[] = [];
+  for (const page of Object.values(wpData.query?.pages || {})) {
+    if (page.pageimage && !NON_PHOTO_TITLE_PATTERN.test(page.pageimage)) {
+      collectedFiles.push(
+        page.pageimage.startsWith('File:') ? page.pageimage : `File:${page.pageimage}`,
+      );
+    }
+  }
+
+  const uniqueFiles = Array.from(new Set(collectedFiles)).slice(0, Math.max(limit * 2, 10));
+  if (uniqueFiles.length === 0) return [];
 
   const commonsParams = new URLSearchParams({
     action: 'query',
-    titles: fileNames.map((f) => `File:${f}`).join('|'),
+    titles: uniqueFiles.join('|'),
     prop: 'imageinfo',
     iiprop: 'url|size|mime|extmetadata',
-    iiurlwidth: '1200',
+    iiurlwidth: '600',
     format: 'json',
   });
   const commonsData = (await fetchJsonWithTimeout(
@@ -254,12 +283,12 @@ async function searchWikimediaViaWikipediaFallback(
     { headers: { 'User-Agent': WIKIMEDIA_USER_AGENT, Accept: 'application/json' } },
   )) as WikimediaResponse;
 
-  if (commonsData.error) {
-    throw new Error(commonsData.error.info || commonsData.error.code || 'Wikimedia Commons error');
-  }
-
+  if (commonsData.error) return [];
   const pages = Object.values(commonsData.query?.pages || {});
-  return mapWikimediaPagesToResults(pages, query, limit);
+  return mapWikimediaPagesToResults(pages, query, limit).map((item) => ({
+    ...item,
+    verifiedMatch: true,
+  }));
 }
 
 async function searchWikimediaCommons(
@@ -275,12 +304,13 @@ async function searchWikimediaCommons(
     gsrlimit: String(searchLimit),
     prop: 'imageinfo',
     iiprop: 'url|size|mime|extmetadata',
-    iiurlwidth: '1200',
+    iiurlwidth: '600',
     format: 'json',
   });
 
-  try {
-    const data = (await fetchJsonWithTimeout(
+  const [articlePhotos, commonsResp] = await Promise.all([
+    fetchWikipediaArticlePhotos(query, Math.min(limit, 6)).catch(() => []),
+    fetchJsonWithTimeout(
       `https://commons.wikimedia.org/w/api.php?${params.toString()}`,
       {
         headers: {
@@ -288,28 +318,27 @@ async function searchWikimediaCommons(
           Accept: 'application/json',
         },
       },
-    )) as WikimediaResponse;
+    )
+      .then((res) => res as WikimediaResponse)
+      .catch(() => null),
+  ]);
 
-    if (data.error) {
-      throw new Error(data.error.info || data.error.code || 'Wikimedia Commons error');
-    }
+  const commonsPages = commonsResp?.error
+    ? []
+    : Object.values(commonsResp?.query?.pages || {}).sort(
+        (a, b) => (a.index ?? 999) - (b.index ?? 999),
+      );
+  const commonsResults = mapWikimediaPagesToResults(commonsPages, query, limit);
 
-    const pages = Object.values(data.query?.pages || {}).sort(
-      (a, b) => (a.index ?? 999) - (b.index ?? 999),
-    );
-    const primaryResults = mapWikimediaPagesToResults(pages, query, limit);
-    if (primaryResults.length > 0) {
-      return primaryResults;
+  const merged: PhotoSearchResult[] = [];
+  const seen = new Set<string>();
+  for (const item of [...articlePhotos, ...commonsResults]) {
+    if (!seen.has(item.imageUrl) && merged.length < limit) {
+      seen.add(item.imageUrl);
+      merged.push(item);
     }
-  } catch (primaryErr) {
-    const fallbackResults = await searchWikimediaViaWikipediaFallback(query, limit).catch(() => []);
-    if (fallbackResults.length > 0) {
-      return fallbackResults;
-    }
-    throw primaryErr;
   }
-
-  return await searchWikimediaViaWikipediaFallback(query, limit).catch(() => []);
+  return merged;
 }
 
 interface UnsplashPhoto {
@@ -319,7 +348,7 @@ interface UnsplashPhoto {
   width?: number;
   height?: number;
   urls?: { regular?: string; small?: string };
-  links?: { html?: string };
+  links?: { html?: string; download_location?: string };
   user?: { name?: string };
 }
 
@@ -350,13 +379,13 @@ async function searchUnsplash(query: string, limit: number): Promise<PhotoSearch
 
   const results: PhotoSearchResult[] = [];
   for (const photo of data.results || []) {
-    const imageUrl = isSafeHttpsPhotoUrl(photo.urls?.regular)
+    const imageUrl = isSafeLiveHttpsPhotoUrl(photo.urls?.regular)
       ? photo.urls.regular.trim()
-      : isSafeHttpsPhotoUrl(photo.urls?.small)
+      : isSafeLiveHttpsPhotoUrl(photo.urls?.small)
         ? photo.urls.small.trim()
         : '';
     if (!imageUrl) continue;
-    const thumbUrl = isSafeHttpsPhotoUrl(photo.urls?.small)
+    const thumbUrl = isSafeLiveHttpsPhotoUrl(photo.urls?.small)
       ? photo.urls.small.trim()
       : imageUrl;
     const author = stripHtml(photo.user?.name, 160) || 'Unsplash photographer';
@@ -364,11 +393,17 @@ async function searchUnsplash(query: string, limit: number): Promise<PhotoSearch
     const refUrl = rawHtml
       ? `${rawHtml}${rawHtml.includes('?') ? '&' : '?'}utm_source=taverse_ai&utm_medium=referral`
       : '';
-    const sourcePage = isSafeHttpsPhotoUrl(refUrl)
+    const sourcePage = isSafeLiveHttpsPhotoUrl(refUrl)
       ? refUrl
-      : isSafeHttpsPhotoUrl(rawHtml)
+      : isSafeLiveHttpsPhotoUrl(rawHtml)
         ? rawHtml
         : '';
+    const downloadLocation =
+      typeof photo.links?.download_location === 'string' &&
+      photo.links.download_location.startsWith('https://api.unsplash.com/') &&
+      isSafeLiveHttpsPhotoUrl(photo.links.download_location)
+        ? photo.links.download_location.trim()
+        : undefined;
     const license = 'Unsplash License';
     const licenseUrl = 'https://unsplash.com/license';
 
@@ -385,9 +420,35 @@ async function searchUnsplash(query: string, limit: number): Promise<PhotoSearch
       creditText: formatPhotoCredit(author, license, 'unsplash'),
       width: Number(photo.width || 0),
       height: Number(photo.height || 0),
+      downloadLocation,
     });
   }
   return results;
+}
+
+export async function trackUnsplashDownload(downloadLocation: string): Promise<boolean> {
+  const key = (process.env.UNSPLASH_ACCESS_KEY || '').trim();
+  if (!isConfiguredSecret(key, 'MY_UNSPLASH')) return false;
+  const trimmed = downloadLocation.trim();
+  if (
+    !trimmed.startsWith('https://api.unsplash.com/photos/') ||
+    !isSafeLiveHttpsPhotoUrl(trimmed)
+  ) {
+    return false;
+  }
+  try {
+    const resp = await fetch(trimmed, {
+      headers: {
+        Authorization: `Client-ID ${key}`,
+        'Accept-Version': 'v1',
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
 }
 
 interface PixabayHit {
@@ -433,17 +494,17 @@ async function searchPixabay(query: string, limit: number): Promise<PhotoSearchR
   const results: PhotoSearchResult[] = [];
   for (const hit of data.hits || []) {
     if (results.length >= limit) break;
-    const imageUrl = isSafeHttpsPhotoUrl(hit.largeImageURL)
+    const imageUrl = isSafeLiveHttpsPhotoUrl(hit.largeImageURL)
       ? hit.largeImageURL.trim()
-      : isSafeHttpsPhotoUrl(hit.webformatURL)
+      : isSafeLiveHttpsPhotoUrl(hit.webformatURL)
         ? hit.webformatURL.trim()
         : '';
     if (!imageUrl) continue;
-    const thumbUrl = isSafeHttpsPhotoUrl(hit.webformatURL)
+    const thumbUrl = isSafeLiveHttpsPhotoUrl(hit.webformatURL)
       ? hit.webformatURL.trim()
       : imageUrl;
     const author = stripHtml(hit.user, 160) || 'Pixabay contributor';
-    const sourcePage = isSafeHttpsPhotoUrl(hit.pageURL) ? hit.pageURL.trim() : '';
+    const sourcePage = isSafeLiveHttpsPhotoUrl(hit.pageURL) ? hit.pageURL.trim() : '';
     const license = 'Pixabay Content License';
     const licenseUrl = 'https://pixabay.com/service/license-summary/';
     const cleanTitle = stripHtml(hit.tags || query, 120) || query;
@@ -461,9 +522,75 @@ async function searchPixabay(query: string, limit: number): Promise<PhotoSearchR
       creditText: formatPhotoCredit(author, license, 'pixabay'),
       width: Number(hit.imageWidth || hit.webformatWidth || 0),
       height: Number(hit.imageHeight || hit.webformatHeight || 0),
+      ephemeralUrl: true,
     });
   }
   return results;
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const OFF_TOPIC_TRAVEL_PHOTO_PATTERN =
+  /\b(rebellion|surrender|warfare|casualties|treaty|battle|artillery|regiment|timeline)\b/i;
+
+function scoreRelevance(item: PhotoSearchResult, placeTokens: string[]): number {
+  const hay = `${item.title} ${item.sourcePage.replace(/_/g, ' ')}`.toLowerCase();
+  if (OFF_TOPIC_TRAVEL_PHOTO_PATTERN.test(hay)) return -10;
+  let score = 0;
+  for (const token of placeTokens) {
+    if (token.length < 3) continue;
+    const wordRegex = new RegExp(`\\b${escapeRegExp(token)}\\b`, 'i');
+    if (wordRegex.test(hay)) {
+      score += 4;
+    }
+  }
+  if (item.id.startsWith('wikimedia-') && item.width >= 800 && item.width >= item.height) {
+    score += 1;
+  }
+  return score;
+}
+
+function interleaveByProvider(
+  groups: PhotoSearchResult[][],
+  limit: number,
+  placeTokens: string[],
+): PhotoSearchResult[] {
+  const hasSignificantTokens = placeTokens.some((t) => t.length >= 3);
+  const sortedGroups = groups.map((g) =>
+    [...g]
+      .map((item) => ({ item, score: scoreRelevance(item, placeTokens) }))
+      .filter(({ item, score }) => {
+        if (score < 0) return false;
+        // For Wikimedia CirrusSearch, require an exact word match or verified Wikipedia article pageimage
+        if (item.provider === 'wikimedia' && hasSignificantTokens && score < 4 && !item.verifiedMatch) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.score - a.score)
+      .map(({ item }) => item),
+  );
+  const seenUrls = new Set<string>();
+  const combined: PhotoSearchResult[] = [];
+  let round = 0;
+  while (combined.length < limit) {
+    let addedInRound = false;
+    for (const grp of sortedGroups) {
+      if (round < grp.length && combined.length < limit) {
+        const candidate = grp[round];
+        if (!seenUrls.has(candidate.imageUrl)) {
+          seenUrls.add(candidate.imageUrl);
+          combined.push(candidate);
+        }
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+  return combined;
 }
 
 export async function searchDestinationPhotos(
@@ -474,6 +601,13 @@ export async function searchDestinationPhotos(
   const query = rawQuery.trim().slice(0, 120);
   const limit = Math.max(1, Math.min(18, Math.round(rawLimit) || 9));
   const providersAvailable = getPhotoProvidersAvailability();
+
+  const cacheKey = `${mode}:${limit}:${query.toLowerCase()}`;
+  const cached = photoQueryCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const providersUsed: PhotoProvider[] = [];
   const notices: string[] = [];
   let results: PhotoSearchResult[] = [];
@@ -502,8 +636,8 @@ export async function searchDestinationPhotos(
     };
   }
 
-  const tryProvider = async (provider: PhotoProvider, needed: number): Promise<void> => {
-    if (needed <= 0) return;
+  const tryProvider = async (provider: PhotoProvider, needed: number): Promise<PhotoSearchResult[]> => {
+    if (needed <= 0) return [];
     try {
       const items =
         provider === 'wikimedia'
@@ -512,32 +646,85 @@ export async function searchDestinationPhotos(
             ? await searchPixabay(query, needed)
             : await searchUnsplash(query, needed);
       providersUsed.push(provider);
-      results = [...results, ...items];
+      return items;
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Request failed';
       notices.push(`${provider} search error: ${msg}`);
+      return [];
     }
   };
 
   if (mode === 'auto') {
-    // Always try Wikimedia Commons first (free, open licences, no API key required)
-    await tryProvider('wikimedia', limit);
-    if (results.length < 3 && providersAvailable.pixabay) {
-      await tryProvider('pixabay', limit - results.length);
-    }
-    if (results.length < 3 && providersAvailable.unsplash) {
-      await tryProvider('unsplash', limit - results.length);
-    }
+    const placeTokens = query
+      .toLowerCase()
+      .split(/[\s,]+/)
+      .filter((w) => w.length >= 3);
+    // Query Wikimedia Commons (always free) and configured optional providers in parallel for diverse, relevant results
+    const perProvider = Math.max(4, Math.ceil(limit / 2));
+    const [wikiItems, pixItems, unsplashItems] = await Promise.all([
+      tryProvider('wikimedia', limit),
+      providersAvailable.pixabay ? tryProvider('pixabay', perProvider) : Promise.resolve([]),
+      providersAvailable.unsplash ? tryProvider('unsplash', perProvider) : Promise.resolve([]),
+    ]);
+    results = interleaveByProvider([wikiItems, unsplashItems, pixItems], limit, placeTokens);
   } else {
-    await tryProvider(mode, limit);
+    results = (await tryProvider(mode, limit)).slice(0, limit);
   }
 
-  return {
+  const response: PhotoSearchResponse = {
     query,
     providerRequested: mode,
     providersUsed,
     providersAvailable,
     results: results.slice(0, limit),
     notice: notices.length > 0 ? notices.join(' · ') : undefined,
+  };
+
+  if (response.results.length > 0) {
+    photoQueryCache.set(cacheKey, response, PHOTO_CACHE_TTL_MS);
+  }
+
+  return response;
+}
+
+/**
+ * Public discovery helper tailored for destination/country/attraction photography.
+ * Appends optional subject context (e.g. beach, temple, landmark) when appropriate
+ * and filters to results relevant to the requested place.
+ */
+export async function searchPlacePhotos(
+  rawPlace: string,
+  options?: {
+    categoryHint?: string;
+    limit?: number;
+    mode?: PhotoSearchMode;
+  },
+): Promise<PhotoSearchResponse> {
+  const place = rawPlace.trim().slice(0, 100);
+  const hint = (options?.categoryHint || '').trim().slice(0, 40);
+  const limit = Math.max(1, Math.min(12, options?.limit ?? 8));
+  const mode = options?.mode ?? 'auto';
+
+  // Fetch exact place photos first (so Wikipedia article photos for e.g. Goa or India lead the gallery)
+  const exact = await searchDestinationPhotos(place, mode, limit);
+  if (!hint || exact.results.length >= limit) {
+    return exact;
+  }
+
+  const fullQuery = !place.toLowerCase().includes(hint.toLowerCase()) ? `${place} ${hint}` : place;
+  const hinted = await searchDestinationPhotos(fullQuery, mode, limit);
+  const seen = new Set(exact.results.map((r) => r.imageUrl));
+  const merged = [...exact.results];
+  for (const item of hinted.results) {
+    if (!seen.has(item.imageUrl) && merged.length < limit) {
+      seen.add(item.imageUrl);
+      merged.push(item);
+    }
+  }
+
+  return {
+    ...exact,
+    results: merged,
+    providersUsed: Array.from(new Set([...exact.providersUsed, ...hinted.providersUsed])),
   };
 }

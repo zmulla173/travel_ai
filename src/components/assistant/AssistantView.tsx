@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Loader2,
   Mic,
+  RefreshCw,
   Square,
   ThumbsDown,
   ThumbsUp,
@@ -121,6 +122,8 @@ export function AssistantView({
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const skipNextLoadForIdRef = useRef<string | null>(null);
   const lastInitialPromptRef = useRef<string>('');
+  const lastFailedPromptRef = useRef<string | null>(null);
+  const lastFailedUserMsgIdRef = useRef<string | null>(null);
 
   const speechLocale = getSpeechLocale(language, language);
 
@@ -215,6 +218,8 @@ export function AssistantView({
     setStreamError(null);
     setVoiceError(null);
     setHistoryError(null);
+    lastFailedPromptRef.current = null;
+    lastFailedUserMsgIdRef.current = null;
     composerRef.current?.focus();
   }, [newChatNonce, stopVoiceInput, stopVoiceOutput]);
 
@@ -449,6 +454,8 @@ export function AssistantView({
       setInput('');
       setStreamError(null);
       setHistoryError(null);
+      lastFailedPromptRef.current = null;
+      lastFailedUserMsgIdRef.current = null;
 
       const priorHistory = messages
         .filter((m) => m.content.trim().length > 0)
@@ -545,6 +552,8 @@ export function AssistantView({
             setUsage(nextUsage);
             onUsageUpdate?.(nextUsage);
           }
+          lastFailedPromptRef.current = null;
+          lastFailedUserMsgIdRef.current = null;
           setStreaming(false);
           if (canPersist && user && sessionId && accumulated.trim()) {
             try {
@@ -570,6 +579,8 @@ export function AssistantView({
             setUsage(nextUsage);
             onUsageUpdate?.(nextUsage);
           }
+          lastFailedPromptRef.current = text;
+          lastFailedUserMsgIdRef.current = savedUserMsg?.id || tempUserId;
           setStreamError(errMsg);
           setStreaming(false);
           setMessages((prev) =>
@@ -596,6 +607,16 @@ export function AssistantView({
       user,
     ],
   );
+
+  const handleRetryFailedPrompt = useCallback(() => {
+    const failedText = lastFailedPromptRef.current;
+    if (!failedText || streaming) return;
+    const failedMsgId = lastFailedUserMsgIdRef.current;
+    if (failedMsgId && failedMsgId.startsWith('temp-')) {
+      setMessages((prev) => prev.filter((m) => m.id !== failedMsgId));
+    }
+    void handleSend(failedText);
+  }, [handleSend, streaming]);
 
   // Consume initial prompt forwarded from Welcome Hero
   useEffect(() => {
@@ -915,9 +936,22 @@ export function AssistantView({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.22 }}
-                className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-700/25 text-xs text-red-900 dark:text-red-200 leading-relaxed"
+                className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-700/25 text-xs text-red-900 dark:text-red-200 leading-relaxed flex flex-wrap items-center justify-between gap-3"
               >
-                {streamError}
+                <div className="flex items-start gap-2 min-w-0 flex-1">
+                  <AlertCircle className="w-4 h-4 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
+                  <span>{streamError}</span>
+                </div>
+                {lastFailedPromptRef.current && !streaming && (
+                  <button
+                    type="button"
+                    onClick={handleRetryFailedPrompt}
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-white dark:text-red-100 border border-transparent dark:border-red-400/30 text-xs font-medium inline-flex items-center gap-1.5 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Retry</span>
+                  </button>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -1086,7 +1120,7 @@ export function AssistantView({
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <div className="flex items-center gap-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                  <LanguageSelector compact align="left" />
+                  <LanguageSelector compact align="left" placement="top" />
 
                   <span className="tabular-nums text-[11px] text-[#71717A] whitespace-nowrap">
                     {usage ? `${usage.remaining}/${usage.limit} left` : ''}

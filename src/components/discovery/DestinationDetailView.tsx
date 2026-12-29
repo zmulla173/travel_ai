@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
+  Camera,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -31,6 +32,9 @@ import { WeatherPanel } from '../weather/WeatherPanel';
 import { InteractiveMap } from '../maps/InteractiveMap';
 import { RoutePanel } from '../maps/RoutePanel';
 import { RouteResult } from '../../types/route';
+import { fetchPlacePhotos } from '../../features/discovery/discoveryApi';
+import { AttributedPhoto } from '../../types/discovery';
+import { DestinationImage } from './DestinationImage';
 import { PhotoCredit } from './PhotoCredit';
 
 interface DestinationDetailViewProps {
@@ -60,6 +64,29 @@ export function DestinationDetailView({
     destination.budgetLevel;
   const [activeRoute, setActiveRoute] = useState<RouteResult | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [livePhotos, setLivePhotos] = useState<AttributedPhoto[]>([]);
+  const [livePhotosLoading, setLivePhotosLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLivePhotosLoading(true);
+    const placeQuery = [destination.name, destination.stateOrRegion, destination.country]
+      .filter((v, i, arr) => v && arr.indexOf(v) === i)
+      .join(' ');
+    fetchPlacePhotos(placeQuery, { limit: 6, signal: controller.signal })
+      .then((res) => {
+        setLivePhotos(res.results || []);
+      })
+      .catch(() => {
+        setLivePhotos([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLivePhotosLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [destination.name, destination.stateOrRegion, destination.country]);
 
   return (
     <motion.div
@@ -144,12 +171,14 @@ export function DestinationDetailView({
 
       {/* Hero Photo & Title */}
       <div className="group relative rounded-3xl overflow-hidden border border-[#D8C5A5] dark:border-[#2f2b24] aspect-[16/9] shadow-lg bg-[#24221D]">
-        {sanitizeSafeImageUrl(destination.imageUrl, '') ? (
-          <img
-            src={sanitizeSafeImageUrl(destination.imageUrl, '')}
+        {sanitizeSafeImageUrl(destination.imageUrl, '') || livePhotos[0]?.imageUrl ? (
+          <DestinationImage
+            src={sanitizeSafeImageUrl(destination.imageUrl, '') || livePhotos[0]?.imageUrl}
+            fallbackUrls={livePhotos.map((p) => p.imageUrl)}
             alt={destination.name}
-            referrerPolicy="no-referrer"
+            loading="eager"
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            placeholderTitle={destination.name}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#2C2820] via-[#1F1D18] to-[#171612] flex flex-col items-center justify-center gap-2">
@@ -377,6 +406,64 @@ export function DestinationDetailView({
             </section>
           )}
         </div>
+      )}
+
+      {/* Live Destination Photos Gallery */}
+      {(livePhotosLoading || livePhotos.length > 0) && (
+        <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-2xl font-bold flex items-center gap-2">
+              <Camera className="w-5 h-5 text-[#C5A46D]" />
+              <span>More Photos of {destination.name}</span>
+            </h2>
+            <span className="text-[11px] text-[#292722]/60 dark:text-[#F6F0E5]/60">
+              Live verified destination imagery
+            </span>
+          </div>
+          {livePhotosLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="aspect-[4/3] rounded-2xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {livePhotos.slice(0, 6).map((photo) => (
+                <div
+                  key={photo.id}
+                  className="group rounded-2xl overflow-hidden bg-[#F6F0E5]/45 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] flex flex-col"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#EFE6D5] dark:bg-[#24221D]">
+                    <DestinationImage
+                      src={photo.imageUrl}
+                      fallbackUrls={[photo.thumbUrl]}
+                      alt={`${destination.name} — ${photo.title}`}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      placeholderTitle={destination.name}
+                    />
+                  </div>
+                  <div className="p-3 space-y-1">
+                    <div className="text-xs font-medium line-clamp-1">{photo.title}</div>
+                    <PhotoCredit
+                      destination={{
+                        imageUrl: photo.imageUrl,
+                        imageAuthor: photo.author,
+                        imageLicense: photo.license,
+                        imageLicenseUrl: photo.licenseUrl,
+                        imageSourcePage: photo.sourcePage,
+                        imageProvider: photo.provider,
+                      }}
+                      variant="subtle"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       {/* Live Weather (Open-Meteo) */}

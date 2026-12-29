@@ -1,28 +1,6 @@
-import fs from 'fs';
-import path from 'path';
 import type { Request } from 'express';
+import { readFirebaseAppletConfig } from '../config/firebaseConfig.ts';
 import type { AuthTier } from '../rateLimits/usageLimiter.ts';
-
-interface FirebasePublicConfig {
-  apiKey: string;
-  projectId: string;
-}
-
-let cachedConfig: FirebasePublicConfig | null = null;
-
-function loadFirebaseConfig(): FirebasePublicConfig | null {
-  if (cachedConfig) return cachedConfig;
-  try {
-    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-    if (!fs.existsSync(configPath)) return null;
-    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as Partial<FirebasePublicConfig>;
-    if (!raw.apiKey || !raw.projectId) return null;
-    cachedConfig = { apiKey: raw.apiKey, projectId: raw.projectId };
-    return cachedConfig;
-  } catch {
-    return null;
-  }
-}
 
 export interface VerifiedCaller {
   tier: AuthTier;
@@ -63,7 +41,7 @@ export async function resolveCallerIdentity(
   }
 
   const idToken = authHeader.slice(7).trim();
-  const config = loadFirebaseConfig();
+  const config = readFirebaseAppletConfig();
   if (!idToken || !config) {
     return { tier: 'guest', key: fallbackGuestKey, uid: null, email: null, emailVerified: false };
   }
@@ -133,13 +111,8 @@ export async function isAdminCaller(req: Request): Promise<{ ok: boolean; caller
   if (!idToken) return { ok: false, caller };
 
   try {
-    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-    if (!fs.existsSync(configPath)) return { ok: false, caller };
-    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as {
-      projectId?: string;
-      firestoreDatabaseId?: string;
-    };
-    if (!raw.projectId || !raw.firestoreDatabaseId) return { ok: false, caller };
+    const raw = readFirebaseAppletConfig();
+    if (!raw?.projectId || !raw.firestoreDatabaseId) return { ok: false, caller };
     const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(raw.projectId)}/databases/${encodeURIComponent(raw.firestoreDatabaseId)}/documents/admins/${encodeURIComponent(caller.uid)}`;
     const resp = await fetch(url, {
       headers: { Authorization: `Bearer ${idToken}` },

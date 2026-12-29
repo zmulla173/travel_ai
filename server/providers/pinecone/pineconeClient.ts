@@ -1,7 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { readFirebaseAppletConfig } from '../../config/firebaseConfig.ts';
 
 export type PineconeDocType = 'destination' | 'faq' | 'knowledge';
 
@@ -53,10 +51,6 @@ export interface PineconeSearchHit {
   metadata: Record<string, unknown>;
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const CONFIG_PATH = path.resolve(__dirname, '../../../firebase-applet-config.json');
-
 export const PINECONE_DIMENSIONS = 768;
 export const DEFAULT_EMBEDDING_MODEL = 'gemini-embedding-2';
 const DOC_TYPE_PREFIXES: PineconeDocType[] = ['destination', 'faq', 'knowledge'];
@@ -64,20 +58,6 @@ const VALID_DOC_ID = /^[a-zA-Z0-9_\-]+$/;
 
 let lastSyncedAt: string | null = null;
 let lastSyncSummary: Omit<PineconeSyncResult, 'configured' | 'syncedAt'> | null = null;
-
-function readFirebaseConfig(): { projectId: string; firestoreDatabaseId: string } | null {
-  try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf-8');
-    const parsed = JSON.parse(raw) as { projectId?: string; firestoreDatabaseId?: string };
-    if (!parsed.projectId || !parsed.firestoreDatabaseId) return null;
-    return {
-      projectId: parsed.projectId,
-      firestoreDatabaseId: parsed.firestoreDatabaseId,
-    };
-  } catch {
-    return null;
-  }
-}
 
 export function normalizePineconeHost(rawHost: string | undefined): {
   valid: boolean;
@@ -401,7 +381,7 @@ export async function fetchApprovedFirestoreRecord(
   docType: PineconeDocType,
   docId: string,
 ): Promise<PineconeRecordPayload | null> {
-  const cfg = readFirebaseConfig();
+  const cfg = readFirebaseAppletConfig();
   if (!cfg) throw new Error('Firebase configuration is missing on the server.');
   const col = collectionForDocType(docType);
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -424,7 +404,7 @@ export async function fetchApprovedFirestoreRecord(
  * Fetches ALL approved records from Firestore REST (unauthenticated).
  */
 export async function fetchAllApprovedFirestoreRecords(): Promise<PineconeRecordPayload[]> {
-  const cfg = readFirebaseConfig();
+  const cfg = readFirebaseAppletConfig();
   if (!cfg) throw new Error('Firebase configuration is missing on the server.');
   const queryUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     cfg.projectId,
@@ -511,27 +491,132 @@ export async function embedText768(text: string): Promise<number[]> {
   return values;
 }
 
-async function pineconeFetch<T>(pathname: string, init: RequestInit): Promise<T> {
+async function pineconeFetch<T>(
+  pathname: string,
+  init: RequestInit,
+  apiVersion?: string,
+): Promise<T> {
   const state = getPineconeConfigState();
   if (!state.configured) {
     throw new Error(state.reason || 'Pinecone is not configured.');
   }
   const { origin } = normalizePineconeHost(process.env.PINECONE_INDEX_HOST);
   const apiKey = (process.env.PINECONE_API_KEY || '').trim();
+  const headers: Record<string, string> = {
+    'Api-Key': apiKey,
+    'Content-Type': 'application/json',
+    ...(apiVersion ? { 'X-Pinecone-API-Version': apiVersion } : {}),
+    ...((init.headers as Record<string, string>) || {}),
+  };
   const resp = await fetch(`${origin}${pathname}`, {
     ...init,
-    headers: {
-      'Api-Key': apiKey,
-      'Content-Type': 'application/json',
-      ...(init.headers || {}),
-    },
+    headers,
     signal: AbortSignal.timeout(15000),
   });
   const text = await resp.text();
   if (!resp.ok) {
-    throw new Error(`Pinecone request failed (${resp.status}): ${text.slice(0, 240)}`);
+    throw new Error(`Pinecone request failed (${resp.status}): ${text.slice(0, 320)}`);
   }
   return (text ? JSON.parse(text) : {}) as T;
+}
+
+export function getDocumentNamespace(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  return trimmed ? encodeURIComponent(trimmed) : '__default__';
+}
+
+interface DiscoveredIndexSchema {
+  isDocumentIndex: boolean;
+  vectorFieldName?: string;
+  textFieldName?: string;
+  dimension?: number;
+}
+
+let cachedSchema: DiscoveredIndexSchema | null = null;
+let isDocumentSchemaIndex = false;
+let schemaDiscoveryPromise: Promise<DiscoveredIndexSchema | null> | null = null;
+
+async function discoverIndexSchema(): Promise<DiscoveredIndexSchema | null> {
+  const apiKey = (process.env.PINECONE_API_KEY || '').trim();
+  const rawHost = (process.env.PINECONE_INDEX_HOST || '').trim();
+  if (!apiKey || !rawHost || apiKey === 'MY_PINECONE_API_KEY') return null;
+
+  const { origin } = normalizePineconeHost(rawHost);
+  const hostClean = origin.replace(/^https?:\/\//, '').toLowerCase();
+
+  try {
+    const resp = await fetch('https://api.pinecone.io/indexes', {
+      method: 'GET',
+      headers: {
+        'Api-Key': apiKey,
+        'Content-Type': 'application/json',
+        'X-Pinecone-API-Version': '2026-10',
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as {
+      indexes?: Array<{
+        name?: string;
+        host?: string;
+        dimension?: number;
+        schema?: {
+          fields?: Record<string, { type?: string; dimension?: number }>;
+        };
+      }>;
+    };
+    if (!data.indexes || !Array.isArray(data.indexes)) return null;
+
+    const matched = data.indexes.find((idx) => {
+      if (!idx.host) return false;
+      const idxHost = idx.host.replace(/^https?:\/\//, '').toLowerCase();
+      return idxHost === hostClean || hostClean.startsWith(idx.name?.toLowerCase() || '___');
+    });
+
+    if (!matched) return null;
+
+    if (matched.schema?.fields) {
+      const fields = matched.schema.fields;
+      let vectorFieldName: string | undefined;
+      let textFieldName: string | undefined;
+
+      for (const [fieldName, fieldDef] of Object.entries(fields)) {
+        if (fieldDef.type === 'dense_vector' && !vectorFieldName) {
+          vectorFieldName = fieldName;
+        } else if (fieldDef.type === 'string' && !textFieldName) {
+          textFieldName = fieldName;
+        }
+      }
+
+      return {
+        isDocumentIndex: true,
+        vectorFieldName,
+        textFieldName: textFieldName || 'chunk_text',
+        dimension: matched.dimension,
+      };
+    }
+
+    return {
+      isDocumentIndex: false,
+      dimension: matched.dimension,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function getOrDiscoverSchema(): Promise<DiscoveredIndexSchema | null> {
+  if (cachedSchema) return cachedSchema;
+  if (!schemaDiscoveryPromise) {
+    schemaDiscoveryPromise = discoverIndexSchema().then((res) => {
+      cachedSchema = res;
+      if (res?.isDocumentIndex) {
+        isDocumentSchemaIndex = true;
+      }
+      return res;
+    });
+  }
+  return schemaDiscoveryPromise;
 }
 
 export async function describePineconeIndexStats(): Promise<PineconeIndexStats> {
@@ -548,13 +633,17 @@ export async function describePineconeIndexStats(): Promise<PineconeIndexStats> 
     body: JSON.stringify({}),
   });
   const nsKey = state.namespace || '';
+  const nsCount =
+    data.namespaces && typeof data.namespaces[nsKey]?.vectorCount === 'number'
+      ? data.namespaces[nsKey].vectorCount
+      : (data.namespaces && typeof data.namespaces['__default__']?.vectorCount === 'number'
+        ? data.namespaces['__default__'].vectorCount
+        : undefined);
+
   return {
     totalVectorCount: typeof data.totalVectorCount === 'number' ? data.totalVectorCount : 0,
     dimension: typeof data.dimension === 'number' ? data.dimension : undefined,
-    namespaceVectorCount:
-      data.namespaces && typeof data.namespaces[nsKey]?.vectorCount === 'number'
-        ? data.namespaces[nsKey].vectorCount
-        : undefined,
+    namespaceVectorCount: nsCount,
   };
 }
 
@@ -571,7 +660,86 @@ async function upsertVectorsRaw(
   });
 }
 
-export async function deletePineconeVectorsById(ids: string[]): Promise<void> {
+async function upsertDocumentsRaw(
+  items: Array<{ record: PineconeRecordPayload; values: number[] }>,
+): Promise<void> {
+  if (items.length === 0) return;
+  const { namespace } = getPineconeConfigState();
+  const ns = getDocumentNamespace(namespace);
+  const schema = await getOrDiscoverSchema();
+  const vectorField = schema?.vectorFieldName;
+  const textField = schema?.textFieldName || 'chunk_text';
+
+  const documents = items.map(({ record, values }) => {
+    const doc: Record<string, unknown> = {
+      _id: record.id,
+      [textField]: record.text,
+      chunk_text: record.text,
+      text: record.text,
+      body: record.text,
+      title: record.title,
+      docType: record.docType,
+      docId: record.docId,
+      category: String(record.metadata.category || ''),
+      district: String(record.metadata.district || ''),
+      sourceName: String(record.metadata.sourceName || ''),
+    };
+
+    for (const [k, v] of Object.entries(record.metadata)) {
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+        doc[k] = v;
+      } else if (Array.isArray(v) && v.every((x) => typeof x === 'string')) {
+        doc[k] = v;
+      }
+    }
+
+    if (vectorField) {
+      doc[vectorField] = values;
+    }
+
+    return doc;
+  });
+
+  await pineconeFetch(
+    `/namespaces/${ns}/documents/upsert`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ documents }),
+    },
+    '2026-10',
+  );
+}
+
+export async function upsertRecordsAdaptive(
+  items: Array<{ record: PineconeRecordPayload; values: number[] }>,
+): Promise<void> {
+  if (items.length === 0) return;
+  await getOrDiscoverSchema();
+
+  if (isDocumentSchemaIndex) {
+    await upsertDocumentsRaw(items);
+    return;
+  }
+
+  try {
+    const vectors = items.map(({ record, values }) => ({
+      id: record.id,
+      values,
+      metadata: record.metadata,
+    }));
+    await upsertVectorsRaw(vectors);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('document schema') || msg.includes('documents API')) {
+      isDocumentSchemaIndex = true;
+      await upsertDocumentsRaw(items);
+    } else {
+      throw err;
+    }
+  }
+}
+
+async function deleteVectorsRaw(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
   const { namespace } = getPineconeConfigState();
   const body: Record<string, unknown> = { ids };
@@ -582,7 +750,43 @@ export async function deletePineconeVectorsById(ids: string[]): Promise<void> {
   });
 }
 
-async function listVectorIdsByPrefix(prefix: string): Promise<string[]> {
+async function deleteDocumentsRaw(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { namespace } = getPineconeConfigState();
+  const ns = getDocumentNamespace(namespace);
+  await pineconeFetch(
+    `/namespaces/${ns}/documents/delete`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    },
+    '2026-10',
+  );
+}
+
+export async function deletePineconeVectorsById(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await getOrDiscoverSchema();
+
+  if (isDocumentSchemaIndex) {
+    await deleteDocumentsRaw(ids);
+    return;
+  }
+
+  try {
+    await deleteVectorsRaw(ids);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('document schema') || msg.includes('documents API')) {
+      isDocumentSchemaIndex = true;
+      await deleteDocumentsRaw(ids);
+    } else {
+      throw err;
+    }
+  }
+}
+
+async function listVectorsRaw(prefix: string): Promise<string[]> {
   const { namespace } = getPineconeConfigState();
   const ids: string[] = [];
   let paginationToken: string | undefined;
@@ -603,11 +807,63 @@ async function listVectorIdsByPrefix(prefix: string): Promise<string[]> {
       if (!data.pagination?.next) break;
       paginationToken = data.pagination.next;
     } catch {
-      // Stop gracefully if index tier/type does not support list pagination
       break;
     }
   }
   return ids;
+}
+
+async function listDocumentsRaw(prefix: string): Promise<string[]> {
+  const { namespace } = getPineconeConfigState();
+  const ns = getDocumentNamespace(namespace);
+  const ids: string[] = [];
+  let paginationToken: string | undefined;
+
+  for (let page = 0; page < 10; page++) {
+    const body: Record<string, unknown> = { limit: 100 };
+    if (prefix) body.prefix = prefix;
+    if (paginationToken) body.paginationToken = paginationToken;
+
+    try {
+      const data = await pineconeFetch<{
+        documents?: Array<{ _id?: string; id?: string }>;
+        pagination?: { next?: string };
+      }>(
+        `/namespaces/${ns}/documents/list`,
+        {
+          method: 'POST',
+          body: JSON.stringify(body),
+        },
+        '2026-10',
+      );
+      for (const d of data.documents || []) {
+        const id = d._id || d.id;
+        if (typeof id === 'string' && id) ids.push(id);
+      }
+      if (!data.pagination?.next) break;
+      paginationToken = data.pagination.next;
+    } catch {
+      break;
+    }
+  }
+  return ids;
+}
+
+async function listVectorIdsByPrefix(prefix: string): Promise<string[]> {
+  await getOrDiscoverSchema();
+  if (isDocumentSchemaIndex) {
+    return listDocumentsRaw(prefix);
+  }
+  try {
+    return await listVectorsRaw(prefix);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('document schema') || msg.includes('documents API')) {
+      isDocumentSchemaIndex = true;
+      return listDocumentsRaw(prefix);
+    }
+    return [];
+  }
 }
 
 export async function syncSingleDocToPinecone(
@@ -621,7 +877,7 @@ export async function syncSingleDocToPinecone(
     return { action: 'deleted', vectorId };
   }
   const values = await embedText768(record.text);
-  await upsertVectorsRaw([{ id: record.id, values, metadata: record.metadata }]);
+  await upsertRecordsAdaptive([{ record, values }]);
   return { action: 'upserted', vectorId: record.id };
 }
 
@@ -651,28 +907,27 @@ export async function resyncAllApprovedToPinecone(): Promise<PineconeSyncResult>
   const batchSize = 5;
   for (let i = 0; i < approvedRecords.length; i += batchSize) {
     const batch = approvedRecords.slice(i, i + batchSize);
-    const vectorsToUpsert: Array<{
-      id: string;
+    const recordsWithEmbeddings: Array<{
+      record: PineconeRecordPayload;
       values: number[];
-      metadata: Record<string, string | string[]>;
     }> = [];
 
     for (const rec of batch) {
       try {
         const values = await embedText768(rec.text);
-        vectorsToUpsert.push({ id: rec.id, values, metadata: rec.metadata });
+        recordsWithEmbeddings.push({ record: rec, values });
       } catch (err) {
         failed += 1;
         errors.push(`${rec.id}: ${err instanceof Error ? err.message : 'Embedding failed'}`);
       }
     }
 
-    if (vectorsToUpsert.length > 0) {
+    if (recordsWithEmbeddings.length > 0) {
       try {
-        await upsertVectorsRaw(vectorsToUpsert);
-        upserted += vectorsToUpsert.length;
+        await upsertRecordsAdaptive(recordsWithEmbeddings);
+        upserted += recordsWithEmbeddings.length;
       } catch (err) {
-        failed += vectorsToUpsert.length;
+        failed += recordsWithEmbeddings.length;
         errors.push(
           `Batch upsert failed: ${err instanceof Error ? err.message : 'Unknown error'}`,
         );
@@ -708,19 +963,12 @@ export async function resyncAllApprovedToPinecone(): Promise<PineconeSyncResult>
   };
 }
 
-export async function searchPineconeVectors(
-  queryText: string,
-  topK = 5,
+async function searchVectorsRaw(
+  vector: number[],
+  topK: number,
   docTypeFilter?: PineconeDocType,
 ): Promise<PineconeSearchHit[]> {
-  const cleanQuery = queryText.trim();
-  if (!cleanQuery) return [];
   const state = getPineconeConfigState();
-  if (!state.configured) {
-    throw new Error(state.reason || 'Pinecone is not configured.');
-  }
-
-  const vector = await embedText768(cleanQuery);
   const clampedK = Math.max(1, Math.min(20, Math.round(topK)));
   const body: Record<string, unknown> = {
     vector,
@@ -758,3 +1006,134 @@ export async function searchPineconeVectors(
   }
   return hits;
 }
+
+async function searchDocumentsRaw(
+  queryText: string,
+  vector: number[],
+  topK: number,
+  docTypeFilter?: PineconeDocType,
+): Promise<PineconeSearchHit[]> {
+  const { namespace } = getPineconeConfigState();
+  const ns = getDocumentNamespace(namespace);
+  const clampedK = Math.max(1, Math.min(20, Math.round(topK)));
+
+  const schema = await getOrDiscoverSchema();
+  const vectorField = schema?.vectorFieldName;
+  const textField = schema?.textFieldName || 'chunk_text';
+
+  const scoreBy: Array<Record<string, unknown>> = [];
+  if (vectorField) {
+    scoreBy.push({
+      type: 'dense_vector',
+      field: vectorField,
+      values: vector,
+    });
+  } else {
+    scoreBy.push({
+      type: 'text',
+      fields: [textField, 'text', 'title'],
+      query: queryText,
+    });
+  }
+
+  const body: Record<string, unknown> = {
+    top_k: clampedK,
+    score_by: scoreBy,
+  };
+  if (docTypeFilter) {
+    body.filter = { docType: { $eq: docTypeFilter } };
+  }
+
+  let data: {
+    matches?: Array<{
+      _id?: string;
+      id?: string;
+      _score?: number;
+      score?: number;
+      title?: string;
+      docType?: string;
+      docId?: string;
+      category?: string;
+      district?: string;
+      sourceName?: string;
+      metadata?: Record<string, unknown>;
+      [key: string]: unknown;
+    }>;
+  };
+
+  try {
+    data = await pineconeFetch(
+      `/namespaces/${ns}/documents/search`,
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      },
+      '2026-10',
+    );
+  } catch {
+    const fallbackBody: Record<string, unknown> = {
+      top_k: clampedK,
+      score_by: [{ type: 'text', query: queryText }],
+    };
+    if (docTypeFilter) fallbackBody.filter = { docType: { $eq: docTypeFilter } };
+    data = await pineconeFetch(
+      `/namespaces/${ns}/documents/search`,
+      {
+        method: 'POST',
+        body: JSON.stringify(fallbackBody),
+      },
+      '2026-10',
+    );
+  }
+
+  const hits: PineconeSearchHit[] = [];
+  for (const m of data.matches || []) {
+    const id = m._id || m.id || '';
+    const scoreVal = typeof m._score === 'number' ? m._score : (typeof m.score === 'number' ? m.score : 0);
+    const meta = (m.metadata as Record<string, unknown>) || {};
+    hits.push({
+      id,
+      score: Math.round(scoreVal * 1000) / 1000,
+      docType: (m.docType || meta.docType || '') as string,
+      docId: (m.docId || meta.docId || '') as string,
+      title: (m.title || meta.title || id) as string,
+      category: (m.category || meta.category || '') as string,
+      district: (m.district || meta.district || '') as string,
+      sourceName: (m.sourceName || meta.sourceName || '') as string,
+      metadata: { ...meta, ...m },
+    });
+  }
+  return hits;
+}
+
+export async function searchPineconeVectors(
+  queryText: string,
+  topK = 5,
+  docTypeFilter?: PineconeDocType,
+): Promise<PineconeSearchHit[]> {
+  const cleanQuery = queryText.trim();
+  if (!cleanQuery) return [];
+  const state = getPineconeConfigState();
+  if (!state.configured) {
+    throw new Error(state.reason || 'Pinecone is not configured.');
+  }
+
+  await getOrDiscoverSchema();
+  const vector = await embedText768(cleanQuery);
+
+  if (isDocumentSchemaIndex) {
+    return searchDocumentsRaw(cleanQuery, vector, topK, docTypeFilter);
+  }
+
+  try {
+    return await searchVectorsRaw(vector, topK, docTypeFilter);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('document schema') || msg.includes('documents API')) {
+      isDocumentSchemaIndex = true;
+      return searchDocumentsRaw(cleanQuery, vector, topK, docTypeFilter);
+    }
+    throw err;
+  }
+}
+

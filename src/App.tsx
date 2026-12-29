@@ -24,7 +24,6 @@ import { useAuth } from './context/AuthContext';
 import { useLanguage } from './context/LanguageContext';
 import { AuthModal } from './components/auth/AuthModal';
 import { AssistantView } from './components/assistant/AssistantView';
-import { LanguageSelector } from './components/common/LanguageSelector';
 import { NotificationBell } from './components/notifications/NotificationBell';
 import { IntroAnimation } from './components/motion/IntroAnimation';
 import {
@@ -748,7 +747,7 @@ export default function App() {
 
                   <nav
                     aria-label="Primary navigation"
-                    className="hidden md:flex items-center gap-6 text-sm text-[#52525B] dark:text-[#A1A1AA]"
+                    className="hidden md:flex items-center gap-1.5 text-sm text-[#52525B] dark:text-[#A1A1AA]"
                   >
                     {[
                       { id: 'chat' as const, label: t.nav.chat },
@@ -756,21 +755,34 @@ export default function App() {
                       { id: 'planner' as const, label: t.nav.planner },
                       { id: 'groups' as const, label: t.nav.groups },
                       { id: 'safety' as const, label: t.nav.safety },
-                    ].map((navItem) => (
-                      <button
-                        key={navItem.id}
-                        type="button"
-                        onClick={() => enterWorkspaceTab(navItem.id)}
-                        className="taverse-nav-link hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded py-0.5"
-                      >
-                        {navItem.label}
-                      </button>
-                    ))}
+                    ].map((navItem) => {
+                      const isCurrent = activeTab === navItem.id;
+                      return (
+                        <button
+                          key={navItem.id}
+                          type="button"
+                          onClick={() => enterWorkspaceTab(navItem.id)}
+                          className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
+                            isCurrent
+                              ? 'text-[#18181B] dark:text-[#F4F4F5]'
+                              : 'hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                          }`}
+                        >
+                          {isCurrent && (
+                            <motion.span
+                              layoutId="top-nav-active-pill"
+                              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-lg bg-[#18181B]/5 dark:bg-white/10"
+                            />
+                          )}
+                          <span className="relative z-10">{navItem.label}</span>
+                        </button>
+                      );
+                    })}
                   </nav>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <LanguageSelector compact />
-
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.92 }}
@@ -931,6 +943,10 @@ export default function App() {
                       <div className="relative w-full h-full overflow-hidden rounded-[inherit]">
                         <img
                           src="/src/assets/images/hero_travel_banner_1798469170872.jpg"
+                          srcSet="/images/hero_travel_banner_1798469170872-mobile.webp 640w, /images/hero_travel_banner_1798469170872-desktop.webp 1280w"
+                          sizes="(max-width: 768px) 100vw, 1280px"
+                          width="1280"
+                          height="960"
                           alt="Mountain valley retreat in Himachal Pradesh surrounded by pine slopes"
                           fetchPriority="high"
                           decoding="sync"
@@ -1093,7 +1109,6 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <LanguageSelector compact />
                 <NotificationBell onOpenAccount={() => enterWorkspaceTab('account')} />
 
                 <button

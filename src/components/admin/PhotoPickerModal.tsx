@@ -8,6 +8,8 @@ import {
   X,
 } from 'lucide-react';
 import { auth } from '../../lib/firebase';
+import { trackUnsplashPhotosOnce } from '../../features/discovery/discoveryApi';
+import { DestinationImage } from '../discovery/DestinationImage';
 import { DestinationImageProvider } from '../../types/destination';
 
 export interface SelectedPhotoPayload {
@@ -35,6 +37,8 @@ interface PhotoResultItem {
   creditText: string;
   width: number;
   height: number;
+  downloadLocation?: string;
+  ephemeralUrl?: boolean;
 }
 
 interface PhotoSearchApiResponse {
@@ -263,16 +267,24 @@ export function PhotoPickerModal({
                   className="rounded-2xl border border-[#D8C5A5] dark:border-[#2f2b24] bg-[#F6F0E5]/40 dark:bg-[#171612] overflow-hidden flex flex-col"
                 >
                   <div className="aspect-[4/3] bg-[#EFE6D5] dark:bg-[#24221D] relative overflow-hidden">
-                    <img
+                    <DestinationImage
                       src={item.thumbUrl}
+                      fallbackUrls={[item.imageUrl]}
                       alt={item.title}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
+                      placeholderTitle={item.title}
                     />
                     <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-medium capitalize">
                       {item.provider}
                     </span>
+                    {item.ephemeralUrl && (
+                      <span
+                        title="Pixabay image URLs refresh every 24h; live pages auto-refresh them"
+                        className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-amber-900/80 text-amber-100 text-[10px] font-medium"
+                      >
+                        24h CDN URL
+                      </span>
+                    )}
                   </div>
                   <div className="p-3 flex flex-col flex-1 justify-between gap-2 text-[11px]">
                     <div className="space-y-1">
@@ -310,7 +322,15 @@ export function PhotoPickerModal({
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        if (item.provider === 'unsplash' && item.downloadLocation) {
+                          trackUnsplashPhotosOnce([
+                            {
+                              ...item,
+                              downloadLocation: item.downloadLocation,
+                            },
+                          ]);
+                        }
                         onSelect({
                           imageUrl: item.imageUrl,
                           imageCredits: item.creditText,
@@ -319,8 +339,8 @@ export function PhotoPickerModal({
                           imageLicenseUrl: item.licenseUrl,
                           imageSourcePage: item.sourcePage,
                           imageProvider: item.provider,
-                        })
-                      }
+                        });
+                      }}
                       className="w-full py-1.5 rounded-lg bg-[#C5A46D] text-[#171612] font-semibold hover:bg-[#b08f5a] transition-colors"
                     >
                       Use this photo

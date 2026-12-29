@@ -128,12 +128,11 @@ export function slugifyDestination(name: string): string {
     .slice(0, LIMITS.destinationSlugMax);
 }
 
-export const DEFAULT_DESTINATION_IMAGE_URL =
-  '/src/assets/images/hero_travel_banner_1798469170872.jpg';
+export const DEFAULT_DESTINATION_IMAGE_URL = '/images/destination-fallback.jpg';
 
 const SAFE_HTTPS_URL_PATTERN = /^https:\/\/[a-zA-Z0-9\-._~:/?#@!$&()*+,;=%]+$/;
 const SAFE_BUNDLED_ASSET_PATTERN =
-  /^\/src\/assets\/images\/[a-zA-Z0-9_\-]+\.(jpg|jpeg|png|webp|avif)$/;
+  /^(\/src\/assets\/images|\/images|\/assets)\/[a-zA-Z0-9_\-]+\.(jpg|jpeg|png|webp|avif)$/;
 
 export function isSafeImageUrl(url: string): boolean {
   if (typeof url !== 'string') return false;
@@ -142,12 +141,35 @@ export function isSafeImageUrl(url: string): boolean {
   return SAFE_HTTPS_URL_PATTERN.test(trimmed) || SAFE_BUNDLED_ASSET_PATTERN.test(trimmed);
 }
 
+export function resolveSafeAssetUrl(url: string | undefined): string {
+  const trimmed = (url || '').trim();
+  if (trimmed.startsWith('/src/assets/images/')) {
+    return `/images/${trimmed.slice('/src/assets/images/'.length)}`;
+  }
+  return trimmed;
+}
+
 export function sanitizeSafeImageUrl(
   url: string | undefined,
   fallback = DEFAULT_DESTINATION_IMAGE_URL,
 ): string {
-  const trimmed = (url || '').trim();
+  const trimmed = resolveSafeAssetUrl(url);
   if (trimmed && isSafeImageUrl(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+export function sanitizeLiveImageUrl(
+  url: string | undefined,
+  fallback = DEFAULT_DESTINATION_IMAGE_URL,
+): string {
+  const trimmed = resolveSafeAssetUrl(url);
+  if (
+    trimmed &&
+    trimmed.length <= 1400 &&
+    (SAFE_HTTPS_URL_PATTERN.test(trimmed) || SAFE_BUNDLED_ASSET_PATTERN.test(trimmed))
+  ) {
     return trimmed;
   }
   return fallback;
