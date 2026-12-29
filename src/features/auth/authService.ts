@@ -14,7 +14,7 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import { auth, FIREBASE_PROJECT_ID } from '../../lib/firebase';
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -96,8 +96,11 @@ export function getFriendlyAuthError(error: unknown): string {
       return 'Sign-in window was closed before completing login.';
     case 'auth/popup-blocked':
       return 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.';
-    case 'auth/unauthorized-domain':
-      return 'This domain is not authorized for sign-in. Add this app domain in Firebase Console → Authentication → Settings → Authorized domains.';
+    case 'auth/unauthorized-domain': {
+      const currentHost =
+        typeof window !== 'undefined' ? window.location.hostname : 'unknown domain';
+      return `This domain (${currentHost}) is not authorized for sign-in in Firebase project "${FIREBASE_PROJECT_ID}". Add "${currentHost}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':

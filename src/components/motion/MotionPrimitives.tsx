@@ -221,12 +221,16 @@ export function TiltGlowCard({
 interface AnimatedAiInputFrameProps {
   children: React.ReactNode;
   className?: string;
+  surfaceClassName?: string;
+  haloClassName?: string;
   focused?: boolean;
 }
 
 export function AnimatedAiInputFrame({
   children,
   className = '',
+  surfaceClassName = 'bg-white dark:bg-[#11100E]/86',
+  haloClassName = 'from-[#C5A46D]/20 via-[#9A6D2E]/15 to-[#C5A46D]/20',
   focused = false,
 }: AnimatedAiInputFrameProps) {
   return (
@@ -234,8 +238,8 @@ export function AnimatedAiInputFrame({
       {/* Subtle breathing ambient aura behind the AI composer */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute -inset-1.5 rounded-[22px] bg-gradient-to-r from-[#C5A46D]/20 via-[#9A6D2E]/15 to-[#C5A46D]/20 blur-xl transition-opacity duration-300 ${
-          focused ? 'opacity-80' : 'taverse-breathe group-hover:opacity-65'
+        className={`pointer-events-none absolute -inset-1.5 rounded-[22px] bg-gradient-to-r ${haloClassName} blur-xl transition-opacity duration-300 ${
+          focused ? 'opacity-85' : 'taverse-breathe group-hover:opacity-65'
         }`}
       />
 
@@ -243,14 +247,16 @@ export function AnimatedAiInputFrame({
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -inset-[1.25px] rounded-[inherit] overflow-hidden transition-opacity duration-300 ${
-          focused ? 'opacity-95' : 'opacity-45 group-hover:opacity-75'
+          focused ? 'opacity-95' : 'opacity-50 group-hover:opacity-80'
         }`}
       >
         <div className="taverse-conic-spinner" />
       </div>
 
       {/* Inner surface */}
-      <div className="relative z-10 rounded-[inherit] bg-white dark:bg-[#1C1C20] shadow-sm transition-shadow duration-300 group-focus-within:shadow-md">
+      <div
+        className={`relative z-10 rounded-[inherit] ${surfaceClassName} shadow-sm transition-shadow duration-300 group-focus-within:shadow-md`}
+      >
         {children}
       </div>
     </div>
@@ -449,7 +455,7 @@ export function AiOrbitThinking({ label = 'Thinking...' }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F4F3EF]/85 dark:bg-[#1C1C20] border border-[#18181B]/8 dark:border-white/8 text-sm text-[#52525B] dark:text-[#A1A1AA]"
+      className="inline-flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F4F3EF]/85 dark:bg-[#11100E]/86 border border-[#18181B]/8 dark:border-[#D6AD65]/14 text-sm text-[#52525B] dark:text-[#A6A19A]"
     >
       <div className="relative w-5 h-5 flex items-center justify-center shrink-0" aria-hidden="true">
         <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D]" />
@@ -469,7 +475,7 @@ export function AiOrbitThinking({ label = 'Thinking...' }: { label?: string }) {
               key={delay}
               animate={{ opacity: [0.3, 1, 0.3], scale: [0.85, 1.15, 0.85], y: [0, -2.5, 0] }}
               transition={{ duration: 1.05, delay, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-1.5 h-1.5 rounded-full bg-[#9A6D2E] dark:bg-[#C5A46D]"
+              className="w-1.5 h-1.5 rounded-full bg-[#9A6D2E] dark:bg-[#D6AD65]"
             />
           ))}
         </span>
@@ -532,7 +538,7 @@ export function Tooltip({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 3, scale: 0.96 }}
             transition={{ duration: 0.14, ease: EASE_LUXURY }}
-            className="pointer-events-none hidden sm:block absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded-md bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-[10px] font-medium whitespace-nowrap shadow-md z-40"
+            className="pointer-events-none hidden sm:block absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded-md bg-[#18181B] dark:bg-[#F3EFE8] text-white dark:text-[#080807] text-[10px] font-medium whitespace-nowrap shadow-md z-40"
           >
             {label}
           </motion.div>

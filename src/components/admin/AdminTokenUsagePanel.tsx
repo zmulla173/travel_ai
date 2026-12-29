@@ -124,7 +124,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
   }, [data, selectedUserKey]);
 
   return (
-    <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-5">
+    <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
           type="button"
           disabled={loading}
           onClick={() => void loadTokenUsage(selectedUserKey)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60 self-start"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60 self-start"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
           <span>Refresh Usage</span>
@@ -170,17 +170,17 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
           <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Total Tokens</div>
           <div className="font-serif text-2xl font-bold mt-1 tabular-nums">
             {data ? fmt(data.totals.totalTokens) : '—'}
           </div>
-          <div className="text-[10px] text-[#8A6D3B] dark:text-[#C5A46D] mt-0.5">
+          <div className="text-[10px] text-[#8A6D3B] dark:text-[#D6AD65] mt-0.5">
             {data ? `${fmt(data.totals.totalRequests)} requests · Verified` : 'Loading...'}
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
           <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Avg Tokens / User</div>
           <div className="font-serif text-2xl font-bold mt-1 tabular-nums">
             {data ? fmt(data.totals.avgTokensPerUser) : '—'}
@@ -190,7 +190,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
           <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Avg Tokens / Request</div>
           <div className="font-serif text-2xl font-bold mt-1 tabular-nums">
             {data ? fmt(data.totals.avgTokensPerRequest) : '—'}
@@ -200,7 +200,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+        <div className="p-4 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
           <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Input / Output</div>
           <div className="font-serif text-lg font-bold mt-1 tabular-nums">
             {data ? `${fmt(data.totals.totalInputTokens)} / ${fmt(data.totals.totalOutputTokens)}` : '—'}
@@ -213,7 +213,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
 
       {/* User Picker & Search Filter */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C]">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22">
           <Search className="w-4 h-4 text-[#C5A46D] shrink-0" />
           <input
             type="text"
@@ -230,7 +230,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
             aria-label="Inspect particular user token usage"
             value={selectedUserKey}
             onChange={(e) => setSelectedUserKey(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-medium"
+            className="flex-1 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-medium"
           >
             <option value="all">All Users (overview)</option>
             {(data?.users || []).map((u) => (
@@ -244,10 +244,10 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
 
       {/* Selected User Detail Card */}
       {activeUserDetail && (
-        <div className="p-5 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#C5A46D]/60 space-y-4">
+        <div className="p-5 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#C5A46D]/60 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8A6D3B] dark:text-[#C5A46D]">
+              <div className="text-[10px] uppercase tracking-wider font-semibold text-[#8A6D3B] dark:text-[#D6AD65]">
                 Selected User · {activeUserDetail.tier}
               </div>
               <h3 className="font-serif text-xl font-bold">{activeUserDetail.label}</h3>
@@ -260,28 +260,28 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
             <button
               type="button"
               onClick={() => setSelectedUserKey('all')}
-              className="text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+              className="text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
             >
               Show all users
             </button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Total Tokens</div>
               <div className="font-bold text-base mt-0.5 tabular-nums">{fmt(activeUserDetail.totalTokens)}</div>
             </div>
-            <div className="p-3 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Input / Output</div>
               <div className="font-bold text-sm mt-0.5 tabular-nums">
                 {fmt(activeUserDetail.inputTokens)} / {fmt(activeUserDetail.outputTokens)}
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Requests</div>
               <div className="font-bold text-base mt-0.5 tabular-nums">{fmt(activeUserDetail.requests)}</div>
             </div>
-            <div className="p-3 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <div className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Avg / Request</div>
               <div className="font-bold text-base mt-0.5 tabular-nums">{fmt(activeUserDetail.avgTokensPerRequest)}</div>
             </div>
@@ -294,7 +294,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
                 ([route, stats]) => (
                   <div
                     key={route}
-                    className="p-3 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5]/50 dark:border-[#3A352C] space-y-0.5"
+                    className="p-3 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5]/50 dark:border-[#D6AD65]/22 space-y-0.5"
                   >
                     <div className="font-semibold">{ROUTE_LABELS[route] || route}</div>
                     <div className="text-[#292722]/75 dark:text-[#F6F0E5]/75 tabular-nums">
@@ -321,7 +321,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
           Loading token usage...
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="p-8 rounded-xl bg-[#F6F0E5]/50 dark:bg-[#171612] border border-[#D8C5A5]/50 dark:border-[#3A352C] text-center text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 space-y-1">
+        <div className="p-8 rounded-xl bg-[#F6F0E5]/50 dark:bg-[#11100E]/86 border border-[#D8C5A5]/50 dark:border-[#D6AD65]/22 text-center text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 space-y-1">
           <div className="font-semibold">
             {data && data.users.length > 0
               ? 'No users match your search filter.'
@@ -332,9 +332,9 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-[#D8C5A5]/60 dark:border-[#3A352C] rounded-xl">
+        <div className="overflow-x-auto border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 rounded-xl">
           <table className="w-full text-xs text-left min-w-[640px]">
-            <thead className="bg-[#F6F0E5]/80 dark:bg-[#171612] text-[#292722]/75 dark:text-[#F6F0E5]/75">
+            <thead className="bg-[#F6F0E5]/80 dark:bg-[#11100E]/86 text-[#292722]/75 dark:text-[#F6F0E5]/75">
               <tr>
                 <th className="py-2.5 px-3 font-semibold">User</th>
                 <th className="py-2.5 px-3 font-semibold">Tier</th>
@@ -376,7 +376,7 @@ export function AdminTokenUsagePanel({ refreshSignal = 0 }: AdminTokenUsagePanel
                       <button
                         type="button"
                         onClick={() => setSelectedUserKey(isSelected ? 'all' : u.key)}
-                        className="font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+                        className="font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
                       >
                         {isSelected ? 'Clear' : 'Inspect'}
                       </button>

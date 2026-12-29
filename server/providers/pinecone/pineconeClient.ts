@@ -17,6 +17,7 @@ export interface PineconeConfigState {
   keySet: boolean;
   hostSet: boolean;
   hostValid: boolean;
+  embeddingKeySet: boolean;
   namespace: string;
   embeddingModel: string;
   dimensions: number;
@@ -104,12 +105,18 @@ export function normalizePineconeHost(rawHost: string | undefined): {
   return { valid: true, origin: parsed.origin };
 }
 
+export function isGeminiEmbeddingKeyConfigured(): boolean {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  return Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+}
+
 export function getPineconeConfigState(): PineconeConfigState {
   const rawKey = (process.env.PINECONE_API_KEY || '').trim();
   const keySet = Boolean(rawKey && rawKey !== 'MY_PINECONE_API_KEY');
   const rawHost = (process.env.PINECONE_INDEX_HOST || '').trim();
   const hostSet = Boolean(rawHost && rawHost !== 'MY_PINECONE_INDEX_HOST');
   const hostCheck = normalizePineconeHost(rawHost);
+  const embeddingKeySet = isGeminiEmbeddingKeyConfigured();
   const namespace = (process.env.PINECONE_NAMESPACE || '').trim().slice(0, 80);
   const embeddingModel = (process.env.GEMINI_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL).trim();
 
@@ -119,6 +126,7 @@ export function getPineconeConfigState(): PineconeConfigState {
       keySet,
       hostSet,
       hostValid: hostCheck.valid,
+      embeddingKeySet,
       namespace,
       embeddingModel,
       dimensions: PINECONE_DIMENSIONS,
@@ -131,6 +139,7 @@ export function getPineconeConfigState(): PineconeConfigState {
       keySet,
       hostSet,
       hostValid: false,
+      embeddingKeySet,
       namespace,
       embeddingModel,
       dimensions: PINECONE_DIMENSIONS,
@@ -143,6 +152,7 @@ export function getPineconeConfigState(): PineconeConfigState {
     keySet: true,
     hostSet: true,
     hostValid: true,
+    embeddingKeySet,
     namespace,
     embeddingModel,
     dimensions: PINECONE_DIMENSIONS,
@@ -1118,7 +1128,26 @@ export async function searchPineconeVectors(
     throw new Error(state.reason || 'Pinecone is not configured.');
   }
 
-  await getOrDiscoverSchema();
+  const schema = await getOrDiscoverSchema();
+  const hasEmbeddingKey = isGeminiEmbeddingKeyConfigured();
+
+  // Auto-detected document/text-search index without a dense vector field:
+  // search using plain text directly — no GEMINI_API_KEY needed.
+  if (isDocumentSchemaIndex && !schema?.vectorFieldName) {
+    return searchDocumentsRaw(cleanQuery, [], topK, docTypeFilter);
+  }
+
+  // Document-schema index with optional dense vector field:
+  // prefer dense vector when embedding key is available, otherwise use text search.
+  if (isDocumentSchemaIndex && !hasEmbeddingKey) {
+    return searchDocumentsRaw(cleanQuery, [], topK, docTypeFilter);
+  }
+
+  // Classic dense vector index requires an embedding key to vectorize the query.
+  if (!hasEmbeddingKey) {
+    throw new Error('GEMINI_EMBEDDING_KEY_MISSING');
+  }
+
   const vector = await embedText768(cleanQuery);
 
   if (isDocumentSchemaIndex) {

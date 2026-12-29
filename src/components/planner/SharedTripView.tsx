@@ -87,7 +87,7 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
   if (error || !snapshot || !budget) {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-6">
-        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#24221D] flex items-center justify-center mx-auto text-[#8A6D3B] dark:text-[#C5A46D]">
+        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#161411] flex items-center justify-center mx-auto text-[#8A6D3B] dark:text-[#D6AD65]">
           <AlertCircle className="w-6 h-6" />
         </div>
         <div className="space-y-2">
@@ -126,7 +126,7 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
             aria-label="Display currency"
             value={displayCurrency}
             onChange={(e) => setDisplayCurrency(e.target.value as SupportedCurrency)}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="px-3 py-2 rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             {CURRENCY_OPTIONS.map((c) => (
               <option key={c.code} value={c.code}>
@@ -145,9 +145,9 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
         </div>
       </div>
 
-      <div className="print-surface bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-8 space-y-6">
+      <div className="print-surface bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-8 space-y-6">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D] font-semibold">
+          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65] font-semibold">
             <Compass className="w-3.5 h-3.5" />
             <span>Read-only Shared Itinerary</span>
           </div>
@@ -177,30 +177,30 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#D8C5A5]/60 dark:border-[#2f2b24]">
-          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#D8C5A5]/60 dark:border-[#D6AD65]/16">
+          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86">
             <div className="text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65">Estimated Total</div>
             <div className="font-serif text-2xl font-bold mt-1">
               {formatMoney(budget.totalOriginal, snapshot.baseCurrency)}
             </div>
             {showConverted && budget.totalConverted !== null && (
-              <div className="text-xs text-[#8A6D3B] dark:text-[#C5A46D] mt-0.5">
+              <div className="text-xs text-[#8A6D3B] dark:text-[#D6AD65] mt-0.5">
                 ≈ {formatMoney(budget.totalConverted, displayCurrency)}
               </div>
             )}
           </div>
-          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612]">
+          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86">
             <div className="text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65">Per Person</div>
             <div className="font-serif text-2xl font-bold mt-1">
               {formatMoney(budget.perPersonOriginal, snapshot.baseCurrency)}
             </div>
             {showConverted && budget.perPersonConverted !== null && (
-              <div className="text-xs text-[#8A6D3B] dark:text-[#C5A46D] mt-0.5">
+              <div className="text-xs text-[#8A6D3B] dark:text-[#D6AD65] mt-0.5">
                 ≈ {formatMoney(budget.perPersonConverted, displayCurrency)}
               </div>
             )}
           </div>
-          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612]">
+          <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86">
             <div className="text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65">Cost Labels</div>
             <div className="text-sm font-semibold mt-2">
               {budget.verifiedCount} verified · {budget.estimatedCount} estimated
@@ -221,8 +221,8 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
         )}
 
         {snapshot.assumptions.length > 0 && (
-          <div className="p-4 rounded-2xl bg-[#F6F0E5]/40 dark:bg-[#171612]/60 border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-1.5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D]">
+          <div className="p-4 rounded-2xl bg-[#F6F0E5]/40 dark:bg-[#11100E]/72 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65]">
               Planning Assumptions
             </div>
             <ul className="list-disc pl-5 text-xs space-y-1 text-[#292722]/80 dark:text-[#F6F0E5]/80">
@@ -240,11 +240,11 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
           return (
             <section
               key={day.dayNumber}
-              className="print-surface print-break-avoid bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-4"
+              className="print-surface print-break-avoid bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-4"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#D8C5A5]/60 dark:border-[#2f2b24] pb-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 pb-3">
                 <div>
-                  <span className="text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D] font-semibold">
+                  <span className="text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65] font-semibold">
                     Day {day.dayNumber}
                   </span>
                   <h2 className="font-serif text-2xl font-bold">{day.title}</h2>
@@ -255,7 +255,7 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
                       {formatMoney(dayBudget.originalAmount, snapshot.baseCurrency)}
                     </div>
                     {showConverted && dayBudget.convertedAmount !== null && (
-                      <div className="text-[11px] text-[#8A6D3B] dark:text-[#C5A46D]">
+                      <div className="text-[11px] text-[#8A6D3B] dark:text-[#D6AD65]">
                         ≈ {formatMoney(dayBudget.convertedAmount, displayCurrency)}
                       </div>
                     )}
@@ -271,7 +271,7 @@ export function SharedTripView({ token, onExitShare }: SharedTripViewProps) {
                 {day.activities.map((act) => (
                   <div key={act.id} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="space-y-1 flex-1">
-                      <div className="text-[11px] uppercase tracking-wider font-semibold text-[#8A6D3B] dark:text-[#C5A46D]">
+                      <div className="text-[11px] uppercase tracking-wider font-semibold text-[#8A6D3B] dark:text-[#D6AD65]">
                         {act.slot}
                         {' · '}
                         {act.costType === 'verified' ? 'Verified' : 'Estimated'}

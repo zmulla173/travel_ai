@@ -178,16 +178,16 @@ export function AuthModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: EASE_LUXURY }}
-            className="bg-white dark:bg-[#1C1C20] text-[#18181B] dark:text-[#F4F4F5] rounded-2xl p-6 sm:p-8 max-w-md w-full border border-[#18181B]/10 dark:border-white/10 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto"
+            className="relative bg-white dark:bg-[#11100E]/92 backdrop-blur-xl text-[#18181B] dark:text-[#F3EFE8] rounded-3xl p-6 sm:p-8 max-w-md w-full border border-[#18181B]/10 dark:border-[#D6AD65]/30 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.75)] dark:shadow-[0_28px_80px_-28px_rgba(214,173,101,0.22)] space-y-6 max-h-[92vh] overflow-y-auto"
           >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="auth-modal-title" className="font-serif text-3xl font-bold leading-tight">
+            <h2 id="auth-modal-title" className="font-serif text-3xl font-bold leading-tight text-[#18181B] dark:text-[#F3EFE8]">
               {mode === 'signin' && 'Sign in to Taverse AI'}
               {mode === 'register' && 'Create your account'}
               {mode === 'reset' && 'Reset your password'}
             </h2>
-            <p className="text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 mt-1">
+            <p className="text-xs text-[#292722]/70 dark:text-[#A6A19A] mt-1">
               {mode === 'reset'
                 ? 'We will email you a secure password reset link.'
                 : 'Save your language, currency, preferences, and trips securely.'}
@@ -197,7 +197,7 @@ export function AuthModal({
             type="button"
             onClick={onClose}
             aria-label="Close sign-in dialog"
-            className="p-2 rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:bg-[#F6F0E5] dark:hover:bg-[#171612] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+            className="p-2 rounded-full border border-[#D8C5A5] dark:border-[#D6AD65]/25 hover:bg-[#F6F0E5] dark:hover:bg-[#161411] hover:dark:border-[#D6AD65]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -210,7 +210,7 @@ export function AuthModal({
               type="button"
               disabled={loadingAction !== null}
               onClick={handleGoogle}
-              className="w-full py-3 px-4 bg-[#C5A46D] text-[#292722] font-semibold text-sm rounded-lg hover:bg-[#b5935c] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#292722] dark:focus-visible:ring-[#F6F0E5]"
+              className="w-full py-3 px-4 bg-[#D6AD65] hover:bg-[#F6D18A] text-[#080807] font-semibold text-sm rounded-full shadow-[0_0_24px_-10px_rgba(246,209,138,0.55)] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6D18A]"
             >
               {loadingAction === 'google' && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>Continue with Google</span>
@@ -220,18 +220,18 @@ export function AuthModal({
               type="button"
               disabled={loadingAction !== null}
               onClick={handleGuest}
-              className="w-full py-2.5 px-4 bg-[#F6F0E5] dark:bg-[#171612] text-[#292722] dark:text-[#F6F0E5] font-medium text-sm rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+              className="w-full py-2.5 px-4 bg-[#F6F0E5] dark:bg-[#161411]/85 text-[#292722] dark:text-[#F3EFE8] font-medium text-sm rounded-full border border-[#D8C5A5] dark:border-[#D6AD65]/24 hover:border-[#D6AD65]/60 disabled:opacity-60 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
             >
               {loadingAction === 'guest' && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>Continue as Guest</span>
             </button>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-1 border-t border-[#D8C5A5]/70 dark:border-[#3A352C]" />
-              <span className="px-3 text-xs text-[#292722]/60 dark:text-[#F6F0E5]/60">
+              <div className="flex-1 border-t border-[#D8C5A5]/70 dark:border-[#D6AD65]/18" />
+              <span className="px-3 text-xs text-[#292722]/60 dark:text-[#A6A19A]">
                 Or use email
               </span>
-              <div className="flex-1 border-t border-[#D8C5A5]/70 dark:border-[#3A352C]" />
+              <div className="flex-1 border-t border-[#D8C5A5]/70 dark:border-[#D6AD65]/18" />
             </div>
           </div>
         )}
@@ -259,7 +259,7 @@ export function AuthModal({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18 }}
-              className="p-3.5 rounded-lg bg-[#D8C5A5]/25 dark:bg-[#171612] border border-[#C5A46D] text-xs text-[#292722] dark:text-[#F6F0E5] leading-relaxed"
+              className="p-3.5 rounded-lg bg-[#D8C5A5]/25 dark:bg-[#11100E]/86 border border-[#C5A46D] text-xs text-[#292722] dark:text-[#F3EFE8] leading-relaxed"
             >
               {notice}
             </motion.div>
@@ -282,7 +282,7 @@ export function AuthModal({
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Ananya Sharma"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 />
               </div>
             </div>
@@ -302,7 +302,7 @@ export function AuthModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
             </div>
           </div>
@@ -317,7 +317,7 @@ export function AuthModal({
                   <button
                     type="button"
                     onClick={() => switchMode('reset')}
-                    className="text-xs underline underline-offset-2 text-[#292722]/75 dark:text-[#F6F0E5]/75 hover:text-[#292722] dark:hover:text-[#F6F0E5]"
+                    className="text-xs underline underline-offset-2 text-[#292722]/75 dark:text-[#F6F0E5]/75 hover:text-[#292722] dark:hover:text-[#F3EFE8]"
                   >
                     Forgot password?
                   </button>
@@ -332,7 +332,7 @@ export function AuthModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 />
               </div>
             </div>
@@ -341,7 +341,7 @@ export function AuthModal({
           <MagneticButton
             type="submit"
             disabled={loadingAction !== null}
-            className="w-full py-2.5 px-4 bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] font-semibold text-sm rounded-lg hover:opacity-90 disabled:opacity-60 transition-opacity flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+            className="w-full py-2.5 px-4 bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] font-semibold text-sm rounded-lg hover:opacity-90 disabled:opacity-60 transition-opacity flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
           >
             {loadingAction === 'submit' && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>
@@ -352,14 +352,14 @@ export function AuthModal({
           </MagneticButton>
         </form>
 
-        <div className="pt-2 border-t border-[#D8C5A5]/60 dark:border-[#3A352C] text-center text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75">
+        <div className="pt-2 border-t border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 text-center text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75">
           {mode === 'signin' && (
             <span>
               New to Taverse AI?{' '}
               <button
                 type="button"
                 onClick={() => switchMode('register')}
-                className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F6F0E5]"
+                className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F3EFE8]"
               >
                 Create an account
               </button>
@@ -371,7 +371,7 @@ export function AuthModal({
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F6F0E5]"
+                className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F3EFE8]"
               >
                 Sign in
               </button>
@@ -381,7 +381,7 @@ export function AuthModal({
             <button
               type="button"
               onClick={() => switchMode('signin')}
-              className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F6F0E5]"
+              className="font-semibold underline underline-offset-2 text-[#292722] dark:text-[#F3EFE8]"
             >
               Back to sign in
             </button>

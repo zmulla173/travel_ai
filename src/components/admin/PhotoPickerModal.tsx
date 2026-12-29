@@ -150,7 +150,7 @@ export function PhotoPickerModal({
       aria-label={`Find photo for ${placeName || 'destination'}`}
       className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
     >
-      <div className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
+      <div className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
         <div className="flex items-start justify-between gap-3 shrink-0">
           <div>
             <h3 className="font-serif text-2xl font-bold">
@@ -177,7 +177,7 @@ export function PhotoPickerModal({
           }}
           className="flex flex-col sm:flex-row gap-2 shrink-0"
         >
-          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24]">
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16">
             <Search className="w-4 h-4 text-[#C5A46D] shrink-0" />
             <input
               type="text"
@@ -197,7 +197,7 @@ export function PhotoPickerModal({
                 void runSearch(query, next);
               }
             }}
-            className="px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             <option value="auto">Auto (Wikimedia Commons first)</option>
             <option value="wikimedia">Wikimedia Commons (free, no key)</option>
@@ -237,12 +237,12 @@ export function PhotoPickerModal({
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl border border-[#D8C5A5]/60 dark:border-[#2f2b24] overflow-hidden"
+                  className="rounded-2xl border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 overflow-hidden"
                 >
-                  <div className="aspect-[4/3] bg-[#F6F0E5] dark:bg-[#171612] animate-pulse" />
+                  <div className="aspect-[4/3] bg-[#F6F0E5] dark:bg-[#11100E]/86 animate-pulse" />
                   <div className="p-3 space-y-2">
-                    <div className="h-3 w-3/4 rounded bg-[#F6F0E5] dark:bg-[#171612] animate-pulse" />
-                    <div className="h-3 w-1/2 rounded bg-[#F6F0E5] dark:bg-[#171612] animate-pulse" />
+                    <div className="h-3 w-3/4 rounded bg-[#F6F0E5] dark:bg-[#11100E]/86 animate-pulse" />
+                    <div className="h-3 w-1/2 rounded bg-[#F6F0E5] dark:bg-[#11100E]/86 animate-pulse" />
                   </div>
                 </div>
               ))}
@@ -264,9 +264,9 @@ export function PhotoPickerModal({
               {results.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-[#D8C5A5] dark:border-[#2f2b24] bg-[#F6F0E5]/40 dark:bg-[#171612] overflow-hidden flex flex-col"
+                  className="rounded-2xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 bg-[#F6F0E5]/40 dark:bg-[#11100E]/86 overflow-hidden flex flex-col"
                 >
-                  <div className="aspect-[4/3] bg-[#EFE6D5] dark:bg-[#24221D] relative overflow-hidden">
+                  <div className="aspect-[4/3] bg-[#EFE6D5] dark:bg-[#161411] relative overflow-hidden">
                     <DestinationImage
                       src={item.thumbUrl}
                       fallbackUrls={[item.imageUrl]}
@@ -300,7 +300,7 @@ export function PhotoPickerModal({
                             href={item.licenseUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline hover:text-[#8A6D3B] dark:hover:text-[#C5A46D]"
+                            className="underline hover:text-[#8A6D3B] dark:hover:text-[#F6D18A]"
                           >
                             {item.license}
                           </a>
@@ -312,7 +312,7 @@ export function PhotoPickerModal({
                             href={item.sourcePage}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 underline hover:text-[#8A6D3B] dark:hover:text-[#C5A46D]"
+                            className="inline-flex items-center gap-0.5 underline hover:text-[#8A6D3B] dark:hover:text-[#F6D18A]"
                           >
                             <span>Source</span>
                             <ExternalLink className="w-2.5 h-2.5" />

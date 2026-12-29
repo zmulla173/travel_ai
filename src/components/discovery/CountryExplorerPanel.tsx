@@ -123,7 +123,7 @@ export function CountryExplorerPanel({
               setSelectedProfile(null);
               setDetailError(null);
             }}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#292722]/80 dark:text-[#F6F0E5]/80 hover:text-[#8A6D3B] dark:hover:text-[#C5A46D] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#292722]/80 dark:text-[#F6F0E5]/80 hover:text-[#8A6D3B] dark:hover:text-[#F6D18A] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to all countries</span>
@@ -137,7 +137,7 @@ export function CountryExplorerPanel({
                   onClick={() =>
                     onDiscoverPlace(`${selectedProfile.capital}, ${selectedProfile.name}`)
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-semibold hover:border-[#C5A46D] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-semibold hover:border-[#C5A46D] transition-colors"
                 >
                   <Compass className="w-3.5 h-3.5 text-[#C5A46D]" />
                   <span>Explore {selectedProfile.capital}</span>
@@ -157,19 +157,19 @@ export function CountryExplorerPanel({
 
         {loadingDetail ? (
           <div className="space-y-6" aria-label="Loading country guide">
-            <div className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-4">
+            <div className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-11 rounded-lg bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+                <div className="w-16 h-11 rounded-lg bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
                 <div className="space-y-2 flex-1">
-                  <div className="h-6 w-48 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                  <div className="h-3.5 w-64 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+                  <div className="h-6 w-48 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                  <div className="h-3.5 w-64 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
                 </div>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-20 rounded-2xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer"
+                    className="h-20 rounded-2xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer"
                   />
                 ))}
               </div>
@@ -178,7 +178,7 @@ export function CountryExplorerPanel({
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="aspect-[4/3] rounded-2xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer"
+                  className="aspect-[4/3] rounded-2xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer"
                 />
               ))}
             </div>
@@ -192,7 +192,7 @@ export function CountryExplorerPanel({
             <button
               type="button"
               onClick={() => void openCountry(activeCountryQuery)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1C1C20] border border-red-500/30 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#11100E]/86 border border-red-500/30 text-xs font-semibold"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry</span>
@@ -201,23 +201,23 @@ export function CountryExplorerPanel({
         ) : selectedProfile ? (
           <div className="space-y-6">
             {/* Country Header Card */}
-            <section className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-6">
+            <section className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 {selectedProfile.flagUrl && (
                   <img
                     src={selectedProfile.flagUrl}
                     alt={`Flag of ${selectedProfile.name}`}
                     referrerPolicy="no-referrer"
-                    className="w-20 h-14 object-cover rounded-xl border border-[#D8C5A5]/60 dark:border-white/10 shadow-xs shrink-0"
+                    className="w-20 h-14 object-cover rounded-xl border border-[#D8C5A5]/60 dark:border-[#D6AD65]/18 shadow-xs shrink-0"
                   />
                 )}
                 <div className="space-y-1">
-                  <div className="text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D] font-semibold">
+                  <div className="text-xs uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65] font-semibold">
                     {[selectedProfile.continent, selectedProfile.region]
                       .filter((v, i, arr) => v && arr.indexOf(v) === i)
                       .join(' · ')}
                   </div>
-                  <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#292722] dark:text-[#F6F0E5]">
+                  <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#292722] dark:text-[#F3EFE8]">
                     {selectedProfile.name}
                   </h2>
                   {selectedProfile.officialName &&
@@ -231,7 +231,7 @@ export function CountryExplorerPanel({
 
               {/* Essential Facts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-1">
                   <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60 flex items-center gap-1.5">
                     <Landmark className="w-3.5 h-3.5 text-[#C5A46D]" />
                     <span>Capital City</span>
@@ -241,7 +241,7 @@ export function CountryExplorerPanel({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-1">
                   <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60 flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-[#C5A46D]" />
                     <span>Population</span>
@@ -253,7 +253,7 @@ export function CountryExplorerPanel({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-1">
                   <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60 flex items-center gap-1.5">
                     <Languages className="w-3.5 h-3.5 text-[#C5A46D]" />
                     <span>Official Languages</span>
@@ -265,7 +265,7 @@ export function CountryExplorerPanel({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-1">
                   <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60 flex items-center gap-1.5">
                     <Wallet className="w-3.5 h-3.5 text-[#C5A46D]" />
                     <span>Currency</span>
@@ -294,9 +294,9 @@ export function CountryExplorerPanel({
                   {selectedProfile.photos.slice(0, 6).map((photo) => (
                     <div
                       key={photo.id}
-                      className="group rounded-2xl overflow-hidden bg-white dark:bg-[#1C1C20] border border-[#D8C5A5]/70 dark:border-[#2f2b24] flex flex-col"
+                      className="group rounded-2xl overflow-hidden bg-white dark:bg-[#11100E]/86 border border-[#D8C5A5]/70 dark:border-[#D6AD65]/16 flex flex-col"
                     >
-                      <div className="aspect-[4/3] overflow-hidden bg-[#EFE6D5] dark:bg-[#24221D]">
+                      <div className="aspect-[4/3] overflow-hidden bg-[#EFE6D5] dark:bg-[#161411]">
                         <DestinationImage
                           src={photo.imageUrl}
                           fallbackUrls={[photo.thumbUrl]}
@@ -327,7 +327,7 @@ export function CountryExplorerPanel({
 
             {/* Overview, History, Culture, Food, Best Time & Facts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <section className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-3">
+              <section className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-3">
                 <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                   <Globe className="w-4 h-4 text-[#C5A46D]" />
                   <span>Overview &amp; History</span>
@@ -336,8 +336,8 @@ export function CountryExplorerPanel({
                   {selectedProfile.overview}
                 </p>
                 {selectedProfile.history && (
-                  <div className="pt-3 border-t border-[#D8C5A5]/45 dark:border-[#2f2b24]">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D] mb-1.5">
+                  <div className="pt-3 border-t border-[#D8C5A5]/45 dark:border-[#D6AD65]/16">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65] mb-1.5">
                       Historical Context
                     </h4>
                     <p className="text-sm leading-relaxed text-[#292722]/80 dark:text-[#F6F0E5]/80">
@@ -347,7 +347,7 @@ export function CountryExplorerPanel({
                 )}
               </section>
 
-              <section className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-3">
+              <section className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-3">
                 <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                   <Compass className="w-4 h-4 text-[#C5A46D]" />
                   <span>Culture &amp; Traditions</span>
@@ -357,8 +357,8 @@ export function CountryExplorerPanel({
                     'Cultural etiquette details are not listed in the current open-data extract; check the linked Wikivoyage guide below.'}
                 </p>
                 {selectedProfile.bestTimeToVisit && (
-                  <div className="pt-3 border-t border-[#D8C5A5]/45 dark:border-[#2f2b24]">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D] mb-1.5 flex items-center gap-1.5">
+                  <div className="pt-3 border-t border-[#D8C5A5]/45 dark:border-[#D6AD65]/16">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65] mb-1.5 flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>Best Time to Visit &amp; Climate</span>
                     </h4>
@@ -369,7 +369,7 @@ export function CountryExplorerPanel({
                 )}
               </section>
 
-              <section className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-3">
+              <section className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-3">
                 <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                   <Utensils className="w-4 h-4 text-[#C5A46D]" />
                   <span>Famous Foods &amp; Cuisine</span>
@@ -394,7 +394,7 @@ export function CountryExplorerPanel({
                 )}
               </section>
 
-              <section className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-3">
+              <section className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-3">
                 <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#C5A46D]" />
                   <span>Verified Highlights &amp; Interesting Facts</span>
@@ -414,8 +414,8 @@ export function CountryExplorerPanel({
             </div>
 
             {/* Source Attributions */}
-            <div className="rounded-2xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] p-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#292722]/70 dark:text-[#F6F0E5]/70">
-              <span className="font-semibold text-[#8A6D3B] dark:text-[#C5A46D]">
+            <div className="rounded-2xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 p-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#292722]/70 dark:text-[#F6F0E5]/70">
+              <span className="font-semibold text-[#8A6D3B] dark:text-[#D6AD65]">
                 Verified Open Data Sources:
               </span>
               {selectedProfile.attributions.map((attr) => (
@@ -424,7 +424,7 @@ export function CountryExplorerPanel({
                   href={attr.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline decoration-[#8A6D3B]/40 hover:text-[#8A6D3B] dark:hover:text-[#C5A46D]"
+                  className="inline-flex items-center gap-1 underline decoration-[#8A6D3B]/40 hover:text-[#8A6D3B] dark:hover:text-[#F6D18A]"
                 >
                   <span>
                     {attr.name} ({attr.license})
@@ -442,9 +442,9 @@ export function CountryExplorerPanel({
   return (
     <div className="space-y-6">
       {/* Search & Continent Filter */}
-      <div className="bg-white dark:bg-[#24221D] rounded-2xl border border-[#D8C5A5] dark:border-[#2f2b24] p-4 sm:p-5">
+      <div className="bg-white dark:bg-[#161411] rounded-2xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-4 sm:p-5">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-8 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24]">
+          <div className="sm:col-span-8 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16">
             <Search className="w-4 h-4 text-[#C5A46D] shrink-0" />
             <input
               type="text"
@@ -460,7 +460,7 @@ export function CountryExplorerPanel({
             aria-label="Filter countries by continent"
             value={selectedContinent}
             onChange={(e) => setSelectedContinent(e.target.value)}
-            className="sm:col-span-4 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="sm:col-span-4 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             <option value="all">All Continents ({countries.length})</option>
             {continents.map((cont) => (
@@ -486,7 +486,7 @@ export function CountryExplorerPanel({
           <button
             type="button"
             onClick={() => void loadDirectory()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#1C1C20] border border-red-500/30 font-semibold"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#11100E]/86 border border-red-500/30 font-semibold"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Retry</span>
@@ -502,21 +502,21 @@ export function CountryExplorerPanel({
           {Array.from({ length: 9 }).map((_, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 p-4 space-y-3"
+              className="rounded-2xl bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 p-4 space-y-3"
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-8 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+                <div className="w-12 h-8 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-4 w-32 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                  <div className="h-3 w-20 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+                  <div className="h-4 w-32 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                  <div className="h-3 w-20 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
                 </div>
               </div>
-              <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+              <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
             </div>
           ))}
         </div>
       ) : filteredCountries.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] p-10 text-center space-y-3">
+        <div className="rounded-3xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-10 text-center space-y-3">
           <Globe className="w-8 h-8 text-[#C5A46D] mx-auto" />
           <h3 className="font-serif text-xl font-bold">No matching countries found</h3>
           <p className="text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70">
@@ -530,7 +530,7 @@ export function CountryExplorerPanel({
               key={country.code}
               type="button"
               onClick={() => void openCountry(country.name)}
-              className="text-left rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#D8C5A5]/70 dark:border-[#2f2b24] p-4 hover:border-[#C5A46D] hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+              className="text-left rounded-2xl bg-white dark:bg-[#11100E]/86 border border-[#D8C5A5]/70 dark:border-[#D6AD65]/16 p-4 hover:border-[#C5A46D] hover:shadow-sm transition-all flex flex-col justify-between gap-3"
             >
               <div className="flex items-start gap-3">
                 {country.flagUrl ? (
@@ -539,26 +539,26 @@ export function CountryExplorerPanel({
                     alt={`${country.name} flag`}
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="w-12 h-8 object-cover rounded-md border border-[#D8C5A5]/50 dark:border-white/10 shrink-0 mt-0.5"
+                    className="w-12 h-8 object-cover rounded-md border border-[#D8C5A5]/50 dark:border-[#D6AD65]/18 shrink-0 mt-0.5"
                   />
                 ) : (
-                  <div className="w-12 h-8 rounded-md bg-[#F6F0E5] dark:bg-[#24221D] flex items-center justify-center text-[10px] font-bold">
+                  <div className="w-12 h-8 rounded-md bg-[#F6F0E5] dark:bg-[#161411] flex items-center justify-center text-[10px] font-bold">
                     {country.code}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D] font-semibold">
+                  <div className="text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65] font-semibold">
                     {country.continent}
                   </div>
-                  <h3 className="font-serif text-lg font-bold text-[#292722] dark:text-[#F6F0E5] truncate">
+                  <h3 className="font-serif text-lg font-bold text-[#292722] dark:text-[#F3EFE8] truncate">
                     {country.name}
                   </h3>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D8C5A5]/40 dark:border-[#2f2b24] text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D8C5A5]/40 dark:border-[#D6AD65]/16 text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75">
                 <span className="truncate">Capital: {country.capital}</span>
-                <span className="shrink-0 font-semibold text-[#8A6D3B] dark:text-[#C5A46D]">
+                <span className="shrink-0 font-semibold text-[#8A6D3B] dark:text-[#D6AD65]">
                   Explore →
                 </span>
               </div>

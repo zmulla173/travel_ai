@@ -29,13 +29,13 @@ function typeBadge(type: NotificationType): { label: string; icon: React.ReactNo
       return {
         label: 'Trip',
         icon: <Compass className="w-3 h-3" />,
-        classes: 'bg-[#C5A46D]/20 text-[#8A6D3B] dark:text-[#C5A46D] border-[#C5A46D]/40',
+        classes: 'bg-[#C5A46D]/20 text-[#8A6D3B] dark:text-[#D6AD65] border-[#C5A46D]/40',
       };
     default:
       return {
         label: 'Info',
         icon: <Info className="w-3 h-3" />,
-        classes: 'bg-[#D8C5A5]/30 dark:bg-[#171612] text-[#292722]/80 dark:text-[#F6F0E5]/80 border-[#D8C5A5] dark:border-[#3A352C]',
+        classes: 'bg-[#D8C5A5]/30 dark:bg-[#11100E]/86 text-[#292722]/80 dark:text-[#F6F0E5]/80 border-[#D8C5A5] dark:border-[#D6AD65]/22',
       };
   }
 }
@@ -153,9 +153,9 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={open}
-        className="relative p-2.5 rounded-full border border-[#D8C5A5] dark:border-[#24221D] hover:bg-[#D8C5A5]/20 dark:hover:bg-[#24221D] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+        className="relative p-2.5 rounded-full border border-[#D8C5A5] dark:border-[#24221D] hover:bg-[#D8C5A5]/20 dark:hover:bg-[#1D1A15] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
       >
-        <Bell className="w-4 h-4 text-[#292722] dark:text-[#F6F0E5]" />
+        <Bell className="w-4 h-4 text-[#292722] dark:text-[#F3EFE8]" />
         <AnimatePresence>
           {unreadCount > 0 && (
             <motion.span
@@ -181,9 +181,9 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.18, ease: EASE_LUXURY }}
-            className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full sm:mt-3 sm:w-96 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl shadow-2xl z-50 overflow-hidden origin-top-right"
+            className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full sm:mt-3 sm:w-96 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl shadow-2xl z-50 overflow-hidden origin-top-right"
           >
-          <div className="px-4 py-3 border-b border-[#D8C5A5]/60 dark:border-[#3A352C] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 border-b border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 flex items-center justify-between gap-2">
             <div>
               <h2 className="font-serif text-lg font-bold">Notifications</h2>
               <p className="text-[11px] text-[#292722]/60 dark:text-[#F6F0E5]/60">
@@ -196,7 +196,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
                   type="button"
                   disabled={busyAll}
                   onClick={() => void handleMarkAllRead()}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60"
                 >
                   {busyAll ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCheck className="w-3 h-3" />}
                   <span>Mark all read</span>
@@ -206,7 +206,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close notifications"
-                className="p-1.5 rounded-lg text-[#292722]/60 dark:text-[#F6F0E5]/60 hover:text-[#292722] dark:hover:text-[#F6F0E5]"
+                className="p-1.5 rounded-lg text-[#292722]/60 dark:text-[#F6F0E5]/60 hover:text-[#292722] dark:hover:text-[#F3EFE8]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -239,7 +239,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
                   <div
                     key={notif.id}
                     className={`p-4 space-y-2 ${
-                      notif.read ? 'opacity-75' : 'bg-[#F6F0E5]/45 dark:bg-[#171612]/50'
+                      notif.read ? 'opacity-75' : 'bg-[#F6F0E5]/45 dark:bg-[#161411]/65'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -267,7 +267,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
                             type="button"
                             onClick={() => void handleMarkRead(notif.id)}
                             aria-label={`Mark ${notif.title} as read`}
-                            className="p-1.5 rounded-lg text-[#292722]/70 dark:text-[#F6F0E5]/70 hover:text-[#292722] dark:hover:text-[#C5A46D]"
+                            className="p-1.5 rounded-lg text-[#292722]/70 dark:text-[#F6F0E5]/70 hover:text-[#292722] dark:hover:text-[#F6D18A]"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -295,7 +295,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
             )}
           </div>
 
-          <div className="px-4 py-2.5 border-t border-[#D8C5A5]/60 dark:border-[#3A352C] bg-[#F6F0E5]/50 dark:bg-[#171612]/60 flex items-center justify-between">
+          <div className="px-4 py-2.5 border-t border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 bg-[#F6F0E5]/50 dark:bg-[#11100E]/72 flex items-center justify-between">
             <span className="text-[11px] text-[#292722]/60 dark:text-[#F6F0E5]/60">
               In-app alerts only
             </span>
@@ -305,7 +305,7 @@ export function NotificationBell({ onOpenAccount }: NotificationBellProps) {
                 setOpen(false);
                 onOpenAccount();
               }}
-              className="text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+              className="text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
             >
               Manage in Account
             </button>

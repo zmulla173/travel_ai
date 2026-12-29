@@ -127,6 +127,7 @@ export async function retrieveGroundedContext(
           text: rec.text,
           snippet: rec.text.length > 220 ? `${rec.text.slice(0, 220).trim()}...` : rec.text,
           score: hit.score,
+          docKind: rec.docType,
         });
       }
 
@@ -150,6 +151,7 @@ export async function retrieveGroundedContext(
             text: faq22.text,
             snippet: faq22.text,
             score: 1.0,
+            docKind: 'faq',
           });
         }
       }
@@ -164,19 +166,25 @@ export async function retrieveGroundedContext(
         retrievalMode: 'pinecone',
       };
     } catch (err) {
-      recordMonitoringError({
-        source: 'server',
-        route: 'retrieveGroundedContext',
-        name: err instanceof Error ? err.name : 'PineconeRetrievalError',
-        message: err instanceof Error ? err.message : 'Pinecone search failed',
-      });
+      const msg = err instanceof Error ? err.message : 'Pinecone search failed';
+      const isMissingEmbeddingKey = msg === 'GEMINI_EMBEDDING_KEY_MISSING';
+      if (!isMissingEmbeddingKey) {
+        recordMonitoringError({
+          source: 'server',
+          route: 'retrieveGroundedContext',
+          name: err instanceof Error ? err.name : 'PineconeRetrievalError',
+          message: msg,
+        });
+      }
       const fallback = await retrieveRelevantKnowledge(cleanQuery, preferredLanguage, topK).catch(
         () => [],
       );
       return {
         chunks: fallback,
         retrievalMode: 'firestore_fallback',
-        notice: 'Pinecone search was temporarily unavailable; searched approved Firestore entries directly.',
+        notice: isMissingEmbeddingKey
+          ? 'Pinecone dense vector search needs GEMINI_API_KEY for embeddings; searched approved Firestore entries directly.'
+          : 'Pinecone search was temporarily unavailable; searched approved Firestore entries directly.',
       };
     }
   }

@@ -42,7 +42,12 @@ import {
 } from '../../features/account/activityHistory';
 import { formatMoney } from '../../lib/budget';
 import { getFriendlyFirestoreMessage } from '../../lib/firebase';
-import { sanitizeSafeImageUrl } from '../../lib/validation';
+import {
+  ApiDestinationPhotoItem,
+  fetchKarnatakaDestinationPhotos,
+  readCachedKarnatakaDestinationPhotos,
+  resolveDestinationImage,
+} from '../../data/destinationImageMap';
 import {
   EASE_LUXURY,
   MagneticButton,
@@ -98,6 +103,12 @@ export function ExploreView({
   const [vibePhotos, setVibePhotos] = useState<Record<string, VibePhotoCreditItem | null>>({});
   const [vibePhotosLoading, setVibePhotosLoading] = useState(true);
   const [vibePhotosError, setVibePhotosError] = useState<string | null>(null);
+  const [destPhotoMap, setDestPhotoMap] = useState<Record<string, ApiDestinationPhotoItem | null>>(
+    () => readCachedKarnatakaDestinationPhotos(),
+  );
+  const [destPhotosLoading, setDestPhotosLoading] = useState<boolean>(
+    () => Object.keys(readCachedKarnatakaDestinationPhotos()).length === 0,
+  );
   const [quizCompleted, setQuizCompleted] = useState(true);
   const [quizInitKey, setQuizInitKey] = useState<string | null>(null);
 
@@ -157,10 +168,29 @@ export function ExploreView({
     }
   }, []);
 
+  const loadDestinationPhotoMap = useCallback(async () => {
+    const cached = readCachedKarnatakaDestinationPhotos();
+    if (Object.keys(cached).length > 0) {
+      setDestPhotoMap(cached);
+      setDestPhotosLoading(false);
+      return;
+    }
+    setDestPhotosLoading(true);
+    try {
+      const photos = await fetchKarnatakaDestinationPhotos();
+      if (Object.keys(photos).length > 0) {
+        setDestPhotoMap(photos);
+      }
+    } finally {
+      setDestPhotosLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void fetchDestinations();
     void fetchVibePhotos();
-  }, [fetchDestinations, fetchVibePhotos]);
+    void loadDestinationPhotoMap();
+  }, [fetchDestinations, fetchVibePhotos, loadDestinationPhotoMap]);
 
   useEffect(() => {
     if (!canSave || !user) {
@@ -488,6 +518,7 @@ export function ExploreView({
     return (
       <DestinationDetailView
         destination={selectedDetail}
+        apiPhotoMap={destPhotoMap}
         isSaved={isDestinationSaved(selectedDetail)}
         isVisited={visitedPlaces.includes(selectedDetail.slug)}
         onToggleSave={(d) => void handleToggleSave(d)}
@@ -508,7 +539,7 @@ export function ExploreView({
       <ScrollReveal>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D]">
+            <div className="text-xs font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65]">
               {t.explore.eyebrow}
             </div>
             <WordRevealHeading text={t.explore.title} className="font-serif text-4xl font-bold" />
@@ -529,7 +560,7 @@ export function ExploreView({
       <div
         role="tablist"
         aria-label="Explore sections"
-        className="flex flex-wrap items-center gap-2 border-b border-[#D8C5A5]/60 dark:border-[#3A352C] pb-4"
+        className="flex flex-wrap items-center gap-2 border-b border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 pb-4"
       >
         <button
           type="button"
@@ -539,7 +570,7 @@ export function ExploreView({
           className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
             exploreMode === 'guides'
               ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
-              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+              : 'bg-white dark:bg-[#161411] border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
           }`}
         >
           <Compass className="w-3.5 h-3.5" />
@@ -554,7 +585,7 @@ export function ExploreView({
           className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
             exploreMode === 'countries'
               ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
-              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+              : 'bg-white dark:bg-[#161411] border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
           }`}
         >
           <Globe className="w-3.5 h-3.5" />
@@ -569,7 +600,7 @@ export function ExploreView({
           className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
             exploreMode === 'places'
               ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D]'
-              : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+              : 'bg-white dark:bg-[#161411] border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
           }`}
         >
           <MapPin className="w-3.5 h-3.5" />
@@ -597,13 +628,13 @@ export function ExploreView({
       {quizInitKey === null ? (
         <div
           aria-label="Loading travel vibe preferences"
-          className="bg-white dark:bg-[#24221D] rounded-2xl border border-[#D8C5A5] dark:border-[#3A352C] p-5 sm:p-6 flex items-center justify-between gap-4"
+          className="bg-white dark:bg-[#161411] rounded-2xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 p-5 sm:p-6 flex items-center justify-between gap-4"
         >
           <div className="space-y-2 flex-1">
-            <div className="h-3 w-32 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-            <div className="h-5 w-56 max-w-full rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+            <div className="h-3 w-32 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+            <div className="h-5 w-56 max-w-full rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
           </div>
-          <div className="h-10 w-28 rounded-xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer shrink-0" />
+          <div className="h-10 w-28 rounded-xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer shrink-0" />
         </div>
       ) : (
         <ExploreInterestQuiz
@@ -634,7 +665,7 @@ export function ExploreView({
           <button
             type="button"
             onClick={() => void fetchDestinations()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#24221D] border border-red-200 dark:border-red-800 font-semibold hover:opacity-90"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#161411] border border-red-200 dark:border-red-800 font-semibold hover:opacity-90"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Retry</span>
@@ -646,7 +677,7 @@ export function ExploreView({
       <div ref={matchesSectionRef} className="scroll-mt-20">
         {!loading && recommendations.length > 0 && !hasActiveFilters && (
           <ScrollReveal>
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#3A352C] p-6 sm:p-8 space-y-5">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -664,7 +695,7 @@ export function ExploreView({
                 <button
                   type="button"
                   onClick={() => setInterestModalOpen(true)}
-                  className="px-3.5 py-2 min-h-[40px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] bg-[#F6F0E5]/70 dark:bg-[#171612] text-xs font-semibold hover:border-[#C5A46D] transition-colors whitespace-nowrap"
+                  className="px-3.5 py-2 min-h-[40px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 text-xs font-semibold hover:border-[#C5A46D] transition-colors whitespace-nowrap"
                 >
                   {interests.length > 0 ? `Edit Vibes (${interests.length})` : 'Quick Pick Vibes'}
                 </button>
@@ -673,32 +704,39 @@ export function ExploreView({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {recommendations.map((rec) => {
                   const dest = rec.destination;
-                  const safeImg = sanitizeSafeImageUrl(dest.imageUrl, '');
+                  const resolvedMedia = resolveDestinationImage(dest, destPhotoMap);
                   return (
                     <TiltGlowCard
                       key={dest.slug}
                       tiltMaxDeg={2.5}
-                      className="rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/70 dark:border-[#3A352C] overflow-hidden"
+                      className="rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/70 dark:border-[#D6AD65]/22 overflow-hidden"
                     >
                       <article className="flex flex-col h-full">
                         <button
                           type="button"
                           onClick={() => openDestinationDetail(dest)}
                           aria-label={`Open guide for ${dest.name}`}
-                          className="relative aspect-[4/3] w-full overflow-hidden block text-left bg-[#EFE6D5] dark:bg-[#24221D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C5A46D]"
+                          className="relative aspect-[4/3] w-full overflow-hidden block text-left bg-[#EFE6D5] dark:bg-[#161411] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C5A46D]"
                         >
-                          {safeImg ? (
+                          {resolvedMedia.imageUrl ? (
                             <DestinationImage
-                              src={safeImg}
-                              fallbackUrls={dest.imageFiles}
+                              src={resolvedMedia.imageUrl}
+                              fallbackUrls={resolvedMedia.fallbackUrls}
                               alt={`${dest.name}${dest.district ? `, ${dest.district}` : ''}`}
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                               placeholderTitle={dest.name}
+                              useDefaultFallback={false}
+                            />
+                          ) : destPhotosLoading ? (
+                            <div
+                              aria-hidden="true"
+                              className="w-full h-full bg-[#EFE6D5] dark:bg-[#161411] taverse-skeleton-shimmer"
                             />
                           ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#C5A46D] px-4 text-center">
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#D6AD65] px-4 text-center">
                               <Compass className="w-6 h-6 opacity-75" />
-                              <span className="font-serif text-base font-semibold text-[#292722] dark:text-[#F6F0E5]">
+                              <span className="font-serif text-base font-semibold text-[#292722] dark:text-[#F3EFE8]">
                                 {dest.name}
                               </span>
                               <span className="text-[11px] uppercase tracking-wider opacity-70">
@@ -716,8 +754,8 @@ export function ExploreView({
 
                         <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                           <div className="space-y-1.5">
-                            <PhotoCredit destination={dest} variant="subtle" />
-                            <div className="text-xs font-medium text-[#8A6D3B] dark:text-[#C5A46D]">
+                            <PhotoCredit destination={resolvedMedia.credit} variant="subtle" />
+                            <div className="text-xs font-medium text-[#8A6D3B] dark:text-[#D6AD65]">
                               {[dest.category, dest.daysNeeded || (dest.idealDays > 0 ? `${dest.idealDays} days` : '')]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -726,7 +764,7 @@ export function ExploreView({
                               <button
                                 type="button"
                                 onClick={() => openDestinationDetail(dest)}
-                                className="text-left hover:text-[#8A6D3B] dark:hover:text-[#C5A46D] transition-colors"
+                                className="text-left hover:text-[#8A6D3B] dark:hover:text-[#F6D18A] transition-colors"
                               >
                                 {dest.name}
                               </button>
@@ -737,7 +775,7 @@ export function ExploreView({
                               </p>
                             )}
                           </div>
-                          <div className="text-[11px] font-medium text-[#292722]/85 dark:text-[#F6F0E5]/85 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#3A352C]">
+                          <div className="text-[11px] font-medium text-[#292722]/85 dark:text-[#F6F0E5]/85 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/22">
                             Why: {rec.reason}
                           </div>
                         </div>
@@ -752,9 +790,9 @@ export function ExploreView({
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white dark:bg-[#24221D] rounded-2xl border border-[#D8C5A5] dark:border-[#2f2b24] p-4 sm:p-5 space-y-4">
+      <div className="bg-white dark:bg-[#161411] rounded-2xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div className="lg:col-span-5 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24]">
+          <div className="lg:col-span-5 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16">
             <Search className="w-4 h-4 text-[#C5A46D] shrink-0" />
             <input
               type="text"
@@ -769,7 +807,7 @@ export function ExploreView({
             aria-label="Filter by category"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value as DestinationCategory | 'all')}
-            className="lg:col-span-3 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="lg:col-span-3 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             <option value="all">All Interests</option>
             {DESTINATION_CATEGORY_OPTIONS.map((c) => (
@@ -783,7 +821,7 @@ export function ExploreView({
             aria-label="Filter by district"
             value={selectedDistrict}
             onChange={(e) => setSelectedDistrict(e.target.value)}
-            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             <option value="all">All Districts</option>
             {districtOptions.map((dist) => (
@@ -797,7 +835,7 @@ export function ExploreView({
             aria-label="Filter by interest tag"
             value={selectedInterestTag}
             onChange={(e) => setSelectedInterestTag(e.target.value)}
-            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+            className="lg:col-span-2 px-3 py-2.5 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
           >
             <option value="all">All Interest Tags</option>
             {interestTagOptions.map((tag) => (
@@ -814,7 +852,7 @@ export function ExploreView({
               aria-label="Filter by budget level"
               value={selectedBudget}
               onChange={(e) => setSelectedBudget(e.target.value as BudgetLevel | 'all')}
-              className="px-3 py-1.5 rounded-lg bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+              className="px-3 py-1.5 rounded-lg bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
             >
               <option value="all">Any Budget</option>
               {BUDGET_LEVEL_OPTIONS.map((b) => (
@@ -828,7 +866,7 @@ export function ExploreView({
               aria-label="Filter by best month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-medium"
+              className="px-3 py-1.5 rounded-lg bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-medium"
             >
               <option value="all">Any Month</option>
               {MONTHS_SHORT.map((m) => (
@@ -844,7 +882,7 @@ export function ExploreView({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium transition-colors ${
                 savedOnly
                   ? 'bg-[#C5A46D] text-[#171612] border-[#C5A46D] font-semibold'
-                  : 'bg-[#F6F0E5]/60 dark:bg-[#171612] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                  : 'bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
               }`}
             >
               <Heart className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : ''}`} />
@@ -863,7 +901,7 @@ export function ExploreView({
                   setSelectedMonth('all');
                   setSavedOnly(false);
                 }}
-                className="text-[#8A6D3B] dark:text-[#C5A46D] font-semibold hover:underline"
+                className="text-[#8A6D3B] dark:text-[#D6AD65] font-semibold hover:underline"
               >
                 {t.explore.clearFilters}
               </button>
@@ -879,7 +917,7 @@ export function ExploreView({
                 <button
                   type="button"
                   onClick={() => setCompareOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] font-semibold"
+                  className="px-3 py-1.5 rounded-lg bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] font-semibold"
                 >
                   View Comparison
                 </button>
@@ -904,7 +942,7 @@ export function ExploreView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: EASE_LUXURY }}
-            className="p-3.5 rounded-2xl bg-white dark:bg-[#24221D] border border-[#C5A46D] text-xs flex items-center justify-between gap-3 shadow-xs"
+            className="p-3.5 rounded-2xl bg-white dark:bg-[#161411] border border-[#C5A46D] text-xs flex items-center justify-between gap-3 shadow-xs"
           >
             <span>{feedback}</span>
             <button type="button" onClick={() => setFeedback(null)} aria-label="Dismiss notice">
@@ -923,17 +961,17 @@ export function ExploreView({
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="bg-white dark:bg-[#1C1C20] rounded-2xl overflow-hidden border border-[#18181B]/10 dark:border-white/10 flex flex-col"
+              className="bg-white dark:bg-[#11100E]/86 rounded-2xl overflow-hidden border border-[#18181B]/10 dark:border-[#D6AD65]/18 flex flex-col"
             >
-              <div className="aspect-[4/3] bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+              <div className="aspect-[4/3] bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
               <div className="p-6 space-y-3">
-                <div className="h-3 w-28 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                <div className="h-5 w-44 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                <div className="h-3 w-3/4 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                <div className="flex gap-2 pt-3 border-t border-[#18181B]/8 dark:border-white/8">
-                  <div className="h-8 flex-1 rounded-xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-                  <div className="h-8 flex-1 rounded-xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+                <div className="h-3 w-28 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                <div className="h-5 w-44 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                <div className="h-3 w-3/4 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                <div className="flex gap-2 pt-3 border-t border-[#18181B]/8 dark:border-[#D6AD65]/14">
+                  <div className="h-8 flex-1 rounded-xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+                  <div className="h-8 flex-1 rounded-xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
                 </div>
               </div>
             </div>
@@ -941,7 +979,7 @@ export function ExploreView({
         </div>
       ) : filteredDestinations.length === 0 ? (
         <ScrollReveal>
-          <div className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#3A352C] p-10 sm:p-12 text-center space-y-4">
+          <div className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 p-10 sm:p-12 text-center space-y-4">
             <Compass className="w-8 h-8 text-[#C5A46D] mx-auto" />
             {destinations.length === 0 && !loadError ? (
               <>
@@ -978,6 +1016,7 @@ export function ExploreView({
           {filteredDestinations.map((dest) => {
             const saved = isDestinationSaved(dest);
             const inCompare = compareList.some((c) => c.slug === dest.slug);
+            const resolvedMedia = resolveDestinationImage(dest, destPhotoMap);
             const budgetLabel =
               BUDGET_LEVEL_OPTIONS.find((b) => b.key === dest.budgetLevel)?.label || dest.budgetLevel;
 
@@ -985,27 +1024,34 @@ export function ExploreView({
               <StaggerItem key={dest.slug}>
                 <TiltGlowCard
                   tiltMaxDeg={3.5}
-                  className="bg-white dark:bg-[#1C1C20] rounded-2xl border border-[#18181B]/10 dark:border-white/10 h-full shadow-xs hover:shadow-md transition-shadow"
+                  className="bg-white dark:bg-[#11100E]/86 rounded-2xl border border-[#18181B]/10 dark:border-[#D6AD65]/18 h-full shadow-xs hover:shadow-md transition-shadow"
                 >
                   <article className="flex flex-col h-full">
                     <button
                       type="button"
                       onClick={() => openDestinationDetail(dest)}
                       aria-label={`View guide for ${dest.name}`}
-                      className="aspect-[4/3] overflow-hidden relative w-full block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9A6D2E] bg-[#EFE6D5] dark:bg-[#24221D]"
+                      className="aspect-[4/3] overflow-hidden relative w-full block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9A6D2E] bg-[#EFE6D5] dark:bg-[#161411]"
                     >
-                      {sanitizeSafeImageUrl(dest.imageUrl, '') ? (
+                      {resolvedMedia.imageUrl ? (
                         <DestinationImage
-                          src={sanitizeSafeImageUrl(dest.imageUrl, '')}
-                          fallbackUrls={dest.imageFiles}
+                          src={resolvedMedia.imageUrl}
+                          fallbackUrls={resolvedMedia.fallbackUrls}
                           alt={`${dest.name}${dest.stateOrRegion ? `, ${dest.stateOrRegion}` : ''}`}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           placeholderTitle={dest.name}
+                          useDefaultFallback={false}
+                        />
+                      ) : destPhotosLoading ? (
+                        <div
+                          aria-hidden="true"
+                          className="w-full h-full bg-[#EFE6D5] dark:bg-[#161411] taverse-skeleton-shimmer"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#C5A46D] px-4 text-center">
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#D6AD65] px-4 text-center">
                           <Compass className="w-7 h-7 opacity-75" />
-                          <span className="font-serif text-lg font-semibold text-[#292722] dark:text-[#F6F0E5]">
+                          <span className="font-serif text-lg font-semibold text-[#292722] dark:text-[#F3EFE8]">
                             {dest.name}
                           </span>
                           <span className="text-[11px] uppercase tracking-wider opacity-70">
@@ -1039,9 +1085,9 @@ export function ExploreView({
 
                     <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                       <div className="space-y-1.5">
-                        <PhotoCredit destination={dest} variant="subtle" />
+                        <PhotoCredit destination={resolvedMedia.credit} variant="subtle" />
                         {(dest.district || dest.stateOrRegion || dest.country) && (
-                          <div className="text-xs font-medium text-[#9A6D2E] dark:text-[#C5A46D]">
+                          <div className="text-xs font-medium text-[#9A6D2E] dark:text-[#D6AD65]">
                             {[dest.district || dest.stateOrRegion, dest.country].filter(Boolean).join(' · ')}
                           </div>
                         )}
@@ -1049,7 +1095,7 @@ export function ExploreView({
                           <button
                             type="button"
                             onClick={() => openDestinationDetail(dest)}
-                            className="text-left hover:text-[#9A6D2E] dark:hover:text-[#C5A46D] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                            className="text-left hover:text-[#9A6D2E] dark:hover:text-[#F6D18A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
                           >
                             {dest.name}
                           </button>
@@ -1075,12 +1121,12 @@ export function ExploreView({
                         })()}
                       </div>
 
-                      <div className="flex items-center gap-2 pt-2 border-t border-[#D8C5A5]/45 dark:border-[#2f2b24]">
+                      <div className="flex items-center gap-2 pt-2 border-t border-[#D8C5A5]/45 dark:border-[#D6AD65]/16">
                         <motion.button
                           type="button"
                           whileTap={{ scale: 0.96 }}
                           onClick={() => openDestinationDetail(dest)}
-                          className="flex-1 min-h-[40px] py-2 rounded-xl bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-semibold hover:border-[#C5A46D] transition-colors"
+                          className="flex-1 min-h-[40px] py-2 rounded-xl bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-semibold hover:border-[#C5A46D] transition-colors"
                         >
                           {t.explore.viewGuide}
                         </motion.button>
@@ -1099,8 +1145,8 @@ export function ExploreView({
                             aria-label={`Compare ${dest.name}`}
                             className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
                               inCompare
-                                ? 'bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] border-transparent'
-                                : 'bg-[#F6F0E5] dark:bg-[#171612] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                                ? 'bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] border-transparent'
+                                : 'bg-[#F6F0E5] dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
                             }`}
                           >
                             <GitCompareArrows className="w-3.5 h-3.5" />
@@ -1115,8 +1161,8 @@ export function ExploreView({
                             aria-pressed={saved}
                             className={`min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl border transition-colors ${
                               saved
-                                ? 'bg-[#F6F0E5] dark:bg-[#24221D] border-[#C5A46D] text-[#9A6D2E] dark:text-[#C5A46D]'
-                                : 'bg-[#F6F0E5] dark:bg-[#171612] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                                ? 'bg-[#F6F0E5] dark:bg-[#161411] border-[#C5A46D] text-[#9A6D2E] dark:text-[#D6AD65]'
+                                : 'bg-[#F6F0E5] dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
                             }`}
                           >
                             <motion.span
@@ -1129,7 +1175,7 @@ export function ExploreView({
                               <Heart
                                 className={`w-4 h-4 transition-colors ${
                                   saved
-                                    ? 'fill-[#9A6D2E] dark:fill-[#C5A46D] text-[#9A6D2E] dark:text-[#C5A46D]'
+                                    ? 'fill-[#9A6D2E] dark:fill-[#C5A46D] text-[#9A6D2E] dark:text-[#D6AD65]'
                                     : ''
                                 }`}
                               />
@@ -1166,7 +1212,7 @@ export function ExploreView({
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.24, ease: EASE_LUXURY }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white dark:bg-[#1C1C20] rounded-2xl border border-[#18181B]/10 dark:border-white/10 max-w-3xl w-full p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl"
+              className="bg-white dark:bg-[#11100E]/86 rounded-2xl border border-[#18181B]/10 dark:border-[#D6AD65]/18 max-w-3xl w-full p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <h2 id="compare-modal-title" className="text-xl font-semibold">Compare Destinations</h2>
@@ -1184,10 +1230,10 @@ export function ExploreView({
                 {compareList.map((dest) => (
                   <div
                     key={dest.slug}
-                    className="p-5 rounded-2xl bg-[#F6F0E5]/55 dark:bg-[#171612] border border-[#D8C5A5]/70 dark:border-[#2f2b24] space-y-3"
+                    className="p-5 rounded-2xl bg-[#F6F0E5]/55 dark:bg-[#11100E]/86 border border-[#D8C5A5]/70 dark:border-[#D6AD65]/16 space-y-3"
                   >
                     <div>
-                      <div className="text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D] font-semibold">
+                      <div className="text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65] font-semibold">
                         {dest.stateOrRegion} · {dest.country}
                       </div>
                       <h3 className="font-serif text-2xl font-bold">{dest.name}</h3>
@@ -1263,7 +1309,7 @@ export function ExploreView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] max-w-4xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 max-w-4xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

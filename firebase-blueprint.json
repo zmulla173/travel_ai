@@ -746,6 +746,28 @@
         "splitType", "splits", "note", "expenseDate", "createdAt", "updatedAt"
       ]
     },
+    "GroupSettlement": {
+      "title": "GroupSettlement",
+      "description": "Persisted settlement payment status for a transfer between two members inside a trip group.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromMemberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toMemberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number", "minimum": 0.01 },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "settledAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "groupId", "ownerId", "fromMemberId", "toMemberId",
+        "amount", "status", "note", "settledAt", "createdAt", "updatedAt"
+      ]
+    },
     "FAQ": {
       "title": "FAQ",
       "description": "Admin-curated FAQ entry stored in Firestore. Only status=='approved' items are publicly readable and eligible for AI answers.",
@@ -834,6 +856,10 @@
     "/groups/{groupId}/expenses/{expenseId}": {
       "schema": { "$ref": "#/entities/GroupExpense" },
       "description": "Shared trip expenses master-gated on parent group memberUids."
+    },
+    "/groups/{groupId}/settlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/GroupSettlement" },
+      "description": "Persisted settlement statuses master-gated on parent group memberUids."
     }
   }
 }

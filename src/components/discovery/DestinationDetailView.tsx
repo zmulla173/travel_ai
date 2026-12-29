@@ -21,7 +21,10 @@ import {
   Destination,
 } from '../../types/destination';
 import { formatMoney } from '../../lib/budget';
-import { sanitizeSafeImageUrl } from '../../lib/validation';
+import {
+  ApiDestinationPhotoItem,
+  resolveDestinationImage,
+} from '../../data/destinationImageMap';
 import {
   AnimatedCollapse,
   EASE_LUXURY,
@@ -39,6 +42,7 @@ import { PhotoCredit } from './PhotoCredit';
 
 interface DestinationDetailViewProps {
   destination: Destination;
+  apiPhotoMap?: Record<string, ApiDestinationPhotoItem | null>;
   isSaved: boolean;
   isVisited?: boolean;
   onToggleSave: (dest: Destination) => void;
@@ -50,6 +54,7 @@ interface DestinationDetailViewProps {
 
 export function DestinationDetailView({
   destination,
+  apiPhotoMap,
   isSaved,
   isVisited = false,
   onToggleSave,
@@ -59,6 +64,7 @@ export function DestinationDetailView({
   onCompare,
 }: DestinationDetailViewProps) {
   const { t } = useLanguage();
+  const resolvedHero = resolveDestinationImage(destination, apiPhotoMap);
   const budgetLabel =
     BUDGET_LEVEL_OPTIONS.find((b) => b.key === destination.budgetLevel)?.label ||
     destination.budgetLevel;
@@ -110,7 +116,7 @@ export function DestinationDetailView({
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => onCompare(destination)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs font-semibold hover:border-[#C5A46D] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs font-semibold hover:border-[#C5A46D] transition-colors"
           >
             <GitCompareArrows className="w-3.5 h-3.5" />
             <span>{t.explore.compare}</span>
@@ -122,8 +128,8 @@ export function DestinationDetailView({
             aria-pressed={isSaved}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
               isSaved
-                ? 'bg-[#F6F0E5] dark:bg-[#24221D] border-[#C5A46D] text-[#9A6D2E] dark:text-[#C5A46D]'
-                : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                ? 'bg-[#F6F0E5] dark:bg-[#161411] border-[#C5A46D] text-[#9A6D2E] dark:text-[#D6AD65]'
+                : 'bg-white dark:bg-[#161411] border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
             }`}
           >
             <motion.span
@@ -136,7 +142,7 @@ export function DestinationDetailView({
               <Heart
                 className={`w-3.5 h-3.5 ${
                   isSaved
-                    ? 'fill-[#9A6D2E] dark:fill-[#C5A46D] text-[#9A6D2E] dark:text-[#C5A46D]'
+                    ? 'fill-[#9A6D2E] dark:fill-[#C5A46D] text-[#9A6D2E] dark:text-[#D6AD65]'
                     : ''
                 }`}
               />
@@ -151,7 +157,7 @@ export function DestinationDetailView({
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${
                 isVisited
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/60 text-emerald-800 dark:text-emerald-200'
-                  : 'bg-white dark:bg-[#24221D] border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                  : 'bg-white dark:bg-[#161411] border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -170,15 +176,17 @@ export function DestinationDetailView({
       </div>
 
       {/* Hero Photo & Title */}
-      <div className="group relative rounded-3xl overflow-hidden border border-[#D8C5A5] dark:border-[#2f2b24] aspect-[16/9] shadow-lg bg-[#24221D]">
-        {sanitizeSafeImageUrl(destination.imageUrl, '') || livePhotos[0]?.imageUrl ? (
+      <div className="group relative rounded-3xl overflow-hidden border border-[#D8C5A5] dark:border-[#D6AD65]/16 aspect-[16/9] shadow-lg bg-[#24221D]">
+        {resolvedHero.imageUrl || livePhotos[0]?.imageUrl ? (
           <DestinationImage
-            src={sanitizeSafeImageUrl(destination.imageUrl, '') || livePhotos[0]?.imageUrl}
-            fallbackUrls={livePhotos.map((p) => p.imageUrl)}
+            src={resolvedHero.imageUrl || livePhotos[0]?.imageUrl}
+            fallbackUrls={[...resolvedHero.fallbackUrls, ...livePhotos.map((p) => p.imageUrl)]}
             alt={destination.name}
             loading="eager"
+            sizes="(max-width: 1024px) 100vw, 1024px"
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             placeholderTitle={destination.name}
+            useDefaultFallback={false}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#2C2820] via-[#1F1D18] to-[#171612] flex flex-col items-center justify-center gap-2">
@@ -199,7 +207,7 @@ export function DestinationDetailView({
           {destination.tagline && (
             <p className="text-sm sm:text-base text-white/85 max-w-2xl">{destination.tagline}</p>
           )}
-          <PhotoCredit destination={destination} variant="overlay" />
+          <PhotoCredit destination={resolvedHero.imageUrl ? resolvedHero.credit : destination} variant="overlay" />
         </div>
       </div>
 
@@ -212,7 +220,7 @@ export function DestinationDetailView({
         destination.bestMonths.length > 0) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {(destination.daysNeeded || destination.idealDays > 0) && (
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24]">
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16">
               <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60">
                 Days Needed
               </div>
@@ -222,7 +230,7 @@ export function DestinationDetailView({
             </div>
           )}
           {(destination.estimatedDailyCostInr > 0 || destination.costs) && (
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24]">
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16">
               <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60">
                 Est. Cost
               </div>
@@ -237,7 +245,7 @@ export function DestinationDetailView({
             </div>
           )}
           {(destination.bestTime || destination.bestMonths.length > 0) && (
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#2f2b24] sm:col-span-2">
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/16 sm:col-span-2">
               <div className="text-[11px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60">
                 Best Time to Visit
               </div>
@@ -256,7 +264,7 @@ export function DestinationDetailView({
         (destination.interestTags && destination.interestTags.length > 0) ||
         destination.highlights.length > 0) && (
         <ScrollReveal>
-          <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-5">
+          <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-5">
           {destination.overview && (
             <div className="space-y-2">
               <h2 className="font-serif text-2xl font-bold">Overview</h2>
@@ -282,7 +290,7 @@ export function DestinationDetailView({
                 </div>
               )}
               {destination.interestTags && destination.interestTags.length > 0 && (
-                <div className="text-[#8A6D3B] dark:text-[#C5A46D]">
+                <div className="text-[#8A6D3B] dark:text-[#D6AD65]">
                   Interests: {destination.interestTags.join(', ')}
                 </div>
               )}
@@ -290,8 +298,8 @@ export function DestinationDetailView({
           )}
 
           {destination.highlights.length > 0 && (
-            <div className="pt-4 border-t border-[#D8C5A5]/50 dark:border-[#2f2b24]">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D] mb-2">
+            <div className="pt-4 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/16">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65] mb-2">
                 Highlights
               </h3>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[#292722]/85 dark:text-[#F6F0E5]/85">
@@ -311,7 +319,7 @@ export function DestinationDetailView({
       {/* Attractions */}
       {destination.attractions.length > 0 && (
         <ScrollReveal>
-          <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-4">
+          <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-4">
           <h2 className="font-serif text-2xl font-bold">Key Attractions & Experiences</h2>
           <div className="divide-y divide-[#D8C5A5]/50 dark:divide-[#2f2b24]">
             {destination.attractions.map((att, idx) => (
@@ -345,7 +353,7 @@ export function DestinationDetailView({
         (destination.nearbyPlaces && destination.nearbyPlaces.length > 0)) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(destination.foodNotes || (destination.foodItems && destination.foodItems.length > 0)) && (
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-2">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-2">
               <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                 <Utensils className="w-4 h-4 text-[#C5A46D]" />
                 <span>Food & Local Flavours</span>
@@ -366,7 +374,7 @@ export function DestinationDetailView({
           )}
 
           {destination.nearbyPlaces && destination.nearbyPlaces.length > 0 && (
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-2">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-2">
               <h3 className="font-serif text-xl font-bold flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-[#C5A46D]" />
                 <span>Nearby Places</span>
@@ -380,7 +388,7 @@ export function DestinationDetailView({
           )}
 
           {destination.cultureNotes && (
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-2">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-2">
               <h3 className="font-serif text-xl font-bold">Culture & Etiquette</h3>
               <p className="text-sm leading-relaxed text-[#292722]/80 dark:text-[#F6F0E5]/80">
                 {destination.cultureNotes}
@@ -389,7 +397,7 @@ export function DestinationDetailView({
           )}
 
           {destination.transportNotes && (
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-2">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-2">
               <h3 className="font-serif text-xl font-bold">Getting There & Around</h3>
               <p className="text-sm leading-relaxed text-[#292722]/80 dark:text-[#F6F0E5]/80">
                 {destination.transportNotes}
@@ -398,7 +406,7 @@ export function DestinationDetailView({
           )}
 
           {destination.stayNotes && (
-            <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 space-y-2">
+            <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 space-y-2">
               <h3 className="font-serif text-xl font-bold">Where to Stay</h3>
               <p className="text-sm leading-relaxed text-[#292722]/80 dark:text-[#F6F0E5]/80">
                 {destination.stayNotes}
@@ -410,7 +418,7 @@ export function DestinationDetailView({
 
       {/* Live Destination Photos Gallery */}
       {(livePhotosLoading || livePhotos.length > 0) && (
-        <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-4">
+        <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-serif text-2xl font-bold flex items-center gap-2">
               <Camera className="w-5 h-5 text-[#C5A46D]" />
@@ -425,7 +433,7 @@ export function DestinationDetailView({
               {Array.from({ length: 3 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="aspect-[4/3] rounded-2xl bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer"
+                  className="aspect-[4/3] rounded-2xl bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer"
                 />
               ))}
             </div>
@@ -434,9 +442,9 @@ export function DestinationDetailView({
               {livePhotos.slice(0, 6).map((photo) => (
                 <div
                   key={photo.id}
-                  className="group rounded-2xl overflow-hidden bg-[#F6F0E5]/45 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] flex flex-col"
+                  className="group rounded-2xl overflow-hidden bg-[#F6F0E5]/45 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 flex flex-col"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#EFE6D5] dark:bg-[#24221D]">
+                  <div className="aspect-[4/3] overflow-hidden bg-[#EFE6D5] dark:bg-[#161411]">
                     <DestinationImage
                       src={photo.imageUrl}
                       fallbackUrls={[photo.thumbUrl]}
@@ -485,7 +493,7 @@ export function DestinationDetailView({
 
       {/* Tips & FAQs */}
       {(destination.tips.length > 0 || destination.faqs.length > 0) && (
-        <section className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] p-6 sm:p-8 space-y-6">
+        <section className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 p-6 sm:p-8 space-y-6">
           {destination.tips.length > 0 && (
             <div className="space-y-2">
               <h2 className="font-serif text-2xl font-bold">Practical Tips</h2>
@@ -498,7 +506,7 @@ export function DestinationDetailView({
           )}
 
           {destination.faqs.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-[#D8C5A5]/50 dark:border-[#2f2b24]">
+            <div className="space-y-3 pt-4 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/16">
               <h2 className="font-serif text-2xl font-bold flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-[#C5A46D]" />
                 <span>FAQs</span>
@@ -512,7 +520,7 @@ export function DestinationDetailView({
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqIdx(isOpen ? null : i)}
-                        className="w-full py-2 flex items-center justify-between gap-3 text-left text-sm font-semibold hover:text-[#9A6D2E] dark:hover:text-[#C5A46D] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                        className="w-full py-2 flex items-center justify-between gap-3 text-left text-sm font-semibold hover:text-[#9A6D2E] dark:hover:text-[#F6D18A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
                       >
                         <span>{faq.question}</span>
                         <motion.span
@@ -539,7 +547,7 @@ export function DestinationDetailView({
 
       {/* Source & Phase 6 note */}
       <ScrollReveal>
-        <div className="p-5 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#24221D]/60 border border-[#D8C5A5]/60 dark:border-[#2f2b24] text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75 space-y-1">
+        <div className="p-5 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#161411]/72 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/18 text-xs text-[#292722]/75 dark:text-[#F3EFE8]/78 space-y-1">
           {(destination.source || destination.reviewDate) && (
             <div>
               {destination.source && (

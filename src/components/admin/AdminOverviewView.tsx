@@ -117,7 +117,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
   if (!allowed) {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-5">
-        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#24221D] text-[#8A6D3B] dark:text-[#C5A46D] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#161411] text-[#8A6D3B] dark:text-[#D6AD65] flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
         <h1 className="font-serif text-3xl font-bold">Admin Access Required</h1>
@@ -200,7 +200,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#3A352C] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 pb-6">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
             <ShieldCheck className="w-4 h-4" />
@@ -224,16 +224,16 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-4 rounded-xl bg-white dark:bg-[#24221D] border border-red-700/30 text-xs text-red-900 dark:text-red-200">
+        <div role="alert" className="p-4 rounded-xl bg-white dark:bg-[#161411] border border-red-700/30 text-xs text-red-900 dark:text-red-200">
           {errorMessage}
         </div>
       )}
 
       {/* Top Live KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#C5A46D] font-medium">
+            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#D6AD65] font-medium">
               <span>Destinations</span>
               <Compass className="w-4 h-4" />
             </div>
@@ -249,16 +249,16 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           <button
             type="button"
             onClick={() => onNavigateSection('destinations')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#C5A46D] hover:underline w-fit"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#D6AD65] hover:underline w-fit"
           >
             <span>Manage Destinations</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#C5A46D] font-medium">
+            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#D6AD65] font-medium">
               <span>Knowledge Base</span>
               <BookOpen className="w-4 h-4" />
             </div>
@@ -274,16 +274,16 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           <button
             type="button"
             onClick={() => onNavigateSection('knowledge')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#C5A46D] hover:underline w-fit"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#D6AD65] hover:underline w-fit"
           >
             <span>Manage Knowledge</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#C5A46D] font-medium">
+            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#D6AD65] font-medium">
               <span>User Accounts</span>
               <Users className="w-4 h-4" />
             </div>
@@ -299,16 +299,16 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           <button
             type="button"
             onClick={() => onNavigateSection('users')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#C5A46D] hover:underline w-fit"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#D6AD65] hover:underline w-fit"
           >
             <span>Open User Directory</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#C5A46D] font-medium">
+            <div className="flex items-center justify-between text-xs text-[#8A6D3B] dark:text-[#D6AD65] font-medium">
               <span>Global AI Daily Cap</span>
               <Activity className="w-4 h-4" />
             </div>
@@ -324,7 +324,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           <button
             type="button"
             onClick={() => onNavigateSection('notifications')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#C5A46D] hover:underline w-fit"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292722] dark:text-[#D6AD65] hover:underline w-fit"
           >
             <span>Send User Advisory</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -334,7 +334,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
 
       {/* Server & Providers + RAG Cache */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-7 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Server className="w-4 h-4 text-[#C5A46D]" />
@@ -355,7 +355,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
                     <div className="font-semibold">{p.name}</div>
                     <div className="text-[#292722]/65 dark:text-[#F6F0E5]/65">{p.role}</div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-md bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] font-medium">
+                  <span className="px-2.5 py-1 rounded-md bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 font-medium">
                     {p.tier}
                   </span>
                 </div>
@@ -368,14 +368,14 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           )}
         </section>
 
-        <section className="lg:col-span-5 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-5 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-serif text-2xl font-bold">RAG Retrieval Cache</h2>
             <button
               type="button"
               disabled={refreshingCache}
               onClick={() => void handleRefreshKnowledgeCache()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60"
             >
               {refreshingCache ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               <span>Clear Cache</span>
@@ -384,15 +384,15 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
 
           {runtime ? (
             <dl className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+              <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
                 <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Approved Docs Cached</dt>
                 <dd className="font-serif text-xl font-bold mt-0.5">{runtime.knowledgeCache.docCount}</dd>
               </div>
-              <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+              <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
                 <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Indexed Chunks</dt>
                 <dd className="font-serif text-xl font-bold mt-0.5">{runtime.knowledgeCache.chunkCount}</dd>
               </div>
-              <div className="col-span-2 p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+              <div className="col-span-2 p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
                 <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Cache State</dt>
                 <dd className="font-medium mt-0.5">
                   {runtime.knowledgeCache.cacheActive
@@ -411,11 +411,11 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
             </p>
           )}
 
-          <div className="pt-2 border-t border-[#D8C5A5]/50 dark:border-[#3A352C] flex flex-wrap items-center gap-4">
+          <div className="pt-2 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/22 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => onNavigateSection('faqs')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Manage Assistant FAQs</span>
@@ -423,7 +423,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
             <button
               type="button"
               onClick={() => onNavigateSection('notifications')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
             >
               <Bell className="w-3.5 h-3.5" />
               <span>Open Notifications Studio</span>
@@ -436,7 +436,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
       <AdminTokenUsagePanel refreshSignal={tokenRefreshSignal} />
 
       {/* Pinecone Vector Search Index (Stage B) */}
-      <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+      <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
@@ -481,19 +481,19 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
 
         {pineconeStatus?.configured && (
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Total Vectors</dt>
               <dd className="font-serif text-xl font-bold mt-0.5">
                 {pineconeStatus.indexStats ? pineconeStatus.indexStats.totalVectorCount : '—'}
               </dd>
             </div>
-            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Index Dimension</dt>
               <dd className="font-serif text-xl font-bold mt-0.5">
                 {pineconeStatus.indexStats?.dimension ?? pineconeStatus.dimensions}
               </dd>
             </div>
-            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C]">
+            <div className="p-3 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22">
               <dt className="text-[#292722]/60 dark:text-[#F6F0E5]/60">Last Re-sync</dt>
               <dd className="font-medium mt-1">
                 {pineconeStatus.lastSyncedAt
@@ -521,9 +521,9 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
         )}
 
         {pineconeStatus?.configured && (
-          <form onSubmit={(e) => void handlePineconeTestSearch(e)} className="space-y-3 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#3A352C]">
+          <form onSubmit={(e) => void handlePineconeTestSearch(e)} className="space-y-3 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/22">
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C]">
+              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22">
                 <Search className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
                 <input
                   type="text"
@@ -536,7 +536,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
               <button
                 type="submit"
                 disabled={pineconeSearching || !pineconeQuery.trim()}
-                className="px-4 py-2 rounded-xl text-xs font-semibold border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-50"
+                className="px-4 py-2 rounded-xl text-xs font-semibold border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-50"
               >
                 {pineconeSearching ? 'Searching...' : 'Test Search'}
               </button>
@@ -558,7 +558,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
                           {hit.district ? ` · ${hit.district}` : hit.category ? ` · ${hit.category}` : ''}
                         </span>
                       </div>
-                      <span className="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[#F6F0E5] dark:bg-[#171612]">
+                      <span className="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[#F6F0E5] dark:bg-[#11100E]/86">
                         {hit.score.toFixed(3)}
                       </span>
                     </li>
@@ -576,7 +576,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
 
       {/* Audit Logs + Launch Readiness */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-6 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ClipboardList className="w-4 h-4 text-[#C5A46D]" />
@@ -611,7 +611,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
           )}
         </section>
 
-        <section className="lg:col-span-6 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-6 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" />
             <h2 className="font-serif text-2xl font-bold">Public Launch Review List</h2>
@@ -628,11 +628,11 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
       </div>
 
       {/* Zero-Billing Error Monitor */}
-      <section className="bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 rounded-2xl p-6 space-y-4">
+      <section className="bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold text-lg tracking-tight">Recent Client & Server Errors</h2>
-            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <p className="text-xs text-[#52525B] dark:text-[#A6A19A]">
               Last 20 sanitized runtime errors held in server memory (zero billing, emails & tokens scrubbed).
             </p>
           </div>
@@ -642,7 +642,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
         </div>
 
         {!runtime?.recentErrors || runtime.recentErrors.length === 0 ? (
-          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+          <p className="text-xs text-[#52525B] dark:text-[#A6A19A]">
             No client or server errors recorded since the server started.
           </p>
         ) : (
@@ -651,7 +651,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
               <li key={err.id} className="py-2.5 flex items-start justify-between gap-4 text-xs">
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-2 font-medium">
-                    <span className="font-mono text-[11px] text-[#9A6D2E] dark:text-[#C5A46D]">
+                    <span className="font-mono text-[11px] text-[#9A6D2E] dark:text-[#D6AD65]">
                       {err.source}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -659,7 +659,7 @@ export function AdminOverviewView({ onNavigateSection }: AdminOverviewViewProps)
                     <span aria-hidden="true">·</span>
                     <span className="font-mono text-[11px] text-[#71717A]">{err.route}</span>
                   </div>
-                  <p className="text-[#52525B] dark:text-[#A1A1AA] break-words">{err.message}</p>
+                  <p className="text-[#52525B] dark:text-[#A6A19A] break-words">{err.message}</p>
                 </div>
                 <span className="font-mono tabular-nums text-[11px] text-[#71717A] shrink-0">
                   {new Date(err.timestamp).toLocaleTimeString('en-IN')}

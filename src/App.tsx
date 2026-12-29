@@ -12,6 +12,7 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   SquarePen,
   Sun,
   Trash2,
@@ -26,13 +27,13 @@ import { AuthModal } from './components/auth/AuthModal';
 import { AssistantView } from './components/assistant/AssistantView';
 import { NotificationBell } from './components/notifications/NotificationBell';
 import { IntroAnimation } from './components/motion/IntroAnimation';
+import { HeroLiquidGoldBackdrop } from './components/motion/HeroLiquidGoldBackdrop';
+import { FeaturedDestinationCarousel } from './components/hero/FeaturedDestinationCarousel';
+import { HeroHeadline } from './components/hero/HeroHeadline';
 import {
-  AmbientBackdrop,
   AnimatedAiInputFrame,
   EASE_LUXURY,
   MagneticButton,
-  TiltGlowCard,
-  WordRevealHeading,
   useTypingPlaceholder,
 } from './components/motion/MotionPrimitives';
 import { deleteChatSession, listChatSessions } from './features/chat/chatRepository';
@@ -103,20 +104,20 @@ function ViewFallback() {
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-12 py-10 max-w-6xl w-full mx-auto space-y-6">
       <div className="space-y-2.5 max-w-md">
-        <div className="h-3 w-28 rounded bg-[#F4F3EF] dark:bg-[#1C1C20] taverse-skeleton-shimmer" />
-        <div className="h-8 w-64 rounded-lg bg-[#F4F3EF] dark:bg-[#1C1C20] taverse-skeleton-shimmer" />
+        <div className="h-3 w-28 rounded bg-[#F4F3EF] dark:bg-[#11100E]/86 taverse-skeleton-shimmer" />
+        <div className="h-8 w-64 rounded-lg bg-[#F4F3EF] dark:bg-[#11100E]/86 taverse-skeleton-shimmer" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 overflow-hidden"
+            className="rounded-2xl bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 overflow-hidden"
           >
-            <div className="aspect-[4/3] bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+            <div className="aspect-[4/3] bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
             <div className="p-5 space-y-2.5">
-              <div className="h-3 w-24 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-              <div className="h-5 w-40 rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
-              <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#232329] taverse-skeleton-shimmer" />
+              <div className="h-3 w-24 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+              <div className="h-5 w-40 rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
+              <div className="h-3 w-full rounded bg-[#F4F3EF] dark:bg-[#161411] taverse-skeleton-shimmer" />
             </div>
           </div>
         ))}
@@ -455,7 +456,7 @@ export default function App() {
 
   if (shareToken) {
     return (
-      <div className="min-h-screen bg-[#FCFCFA] dark:bg-[#141416] text-[#18181B] dark:text-[#F4F4F5] flex flex-col font-sans">
+      <div className="min-h-screen bg-[#FCFCFA] dark:bg-[#080807] text-[#18181B] dark:text-[#F3EFE8] flex flex-col font-sans">
         <Suspense fallback={<ViewFallback />}>
           <SharedTripView token={shareToken} onExitShare={handleExitShare} />
         </Suspense>
@@ -492,12 +493,12 @@ export default function App() {
             setViewMode('hero');
             setMobileDrawerOpen(false);
           }}
-          className="inline-flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left hover:bg-[#18181B]/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+          className="inline-flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-left hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
         >
-          <span className="w-7 h-7 rounded-lg bg-[#18181B] dark:bg-[#C5A46D] text-white dark:text-[#141416] inline-flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-[#18181B] dark:bg-[#D6AD65] text-white dark:text-[#080807] inline-flex items-center justify-center shrink-0">
             <Compass className="w-4 h-4" />
           </span>
-          <span className="font-semibold text-sm tracking-tight text-[#18181B] dark:text-[#F4F4F5] whitespace-nowrap">
+          <span className="font-semibold text-sm tracking-tight text-[#18181B] dark:text-[#F3EFE8] whitespace-nowrap">
             Taverse AI
           </span>
         </button>
@@ -507,7 +508,7 @@ export default function App() {
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
             aria-label="Close navigation menu"
-            className="w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+            className="w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -516,7 +517,7 @@ export default function App() {
             type="button"
             onClick={() => setDesktopSidebarOpen(false)}
             aria-label="Collapse sidebar"
-            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+            className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
           >
             <PanelLeftClose className="w-4 h-4" />
           </button>
@@ -527,7 +528,7 @@ export default function App() {
         <MagneticButton
           type="button"
           onClick={handleStartNewChat}
-          className="w-full h-10 px-3 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-xs font-medium inline-flex items-center justify-between hover:opacity-95 shadow-xs transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+          className="w-full h-10 px-3 rounded-full bg-[#18181B] dark:bg-[#F3EFE8] hover:dark:bg-[#F6D18A] text-white dark:text-[#080807] text-xs font-semibold inline-flex items-center justify-between shadow-xs dark:shadow-[0_0_20px_-10px_rgba(246,209,138,0.5)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
         >
           <span>{t.common.newChat}</span>
           <SquarePen className="w-3.5 h-3.5" />
@@ -543,10 +544,10 @@ export default function App() {
               type="button"
               aria-current={isCurrent ? 'page' : undefined}
               onClick={() => enterWorkspaceTab(item.id)}
-              className={`group/nav relative w-full h-9 px-2.5 rounded-lg text-xs font-medium flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
+              className={`group/nav relative w-full h-9 px-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65] ${
                 isCurrent
-                  ? 'text-[#18181B] dark:text-[#F4F4F5]'
-                  : 'text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                  ? 'text-[#18181B] dark:text-[#F3EFE8]'
+                  : 'text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 hover:text-[#18181B] dark:hover:text-[#F6D18A]'
               }`}
             >
               {isCurrent && (
@@ -554,11 +555,11 @@ export default function App() {
                   layoutId={isMobile ? 'sidebar-active-pill-mobile' : 'sidebar-active-pill'}
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-lg bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 shadow-2xs"
+                  className="absolute inset-0 rounded-xl bg-white dark:bg-[#161411]/90 border border-[#18181B]/10 dark:border-[#D6AD65]/35 shadow-2xs"
                 />
               )}
               <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
-                <span className="shrink-0 transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:text-[#9A6D2E] dark:group-hover/nav:text-[#C5A46D]">
+                <span className="shrink-0 transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:text-[#9A6D2E] dark:group-hover/nav:text-[#D6AD65]">
                   {item.icon}
                 </span>
                 <span className="truncate">{item.label}</span>
@@ -583,8 +584,8 @@ export default function App() {
             }}
             className={`group/nav relative w-full h-9 px-2.5 rounded-lg text-xs font-medium flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
               activeTab === 'admin'
-                ? 'text-[#18181B] dark:text-[#F4F4F5]'
-                : 'text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                ? 'text-[#18181B] dark:text-[#F3EFE8]'
+                : 'text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 hover:text-[#18181B] dark:hover:text-[#F3EFE8]'
             }`}
           >
             {activeTab === 'admin' && (
@@ -592,7 +593,7 @@ export default function App() {
                 layoutId={isMobile ? 'sidebar-active-pill-mobile' : 'sidebar-active-pill'}
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                 aria-hidden="true"
-                className="absolute inset-0 rounded-lg bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 shadow-2xs"
+                className="absolute inset-0 rounded-lg bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-2xs"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-2.5 min-w-0">
@@ -614,7 +615,7 @@ export default function App() {
         <div className="px-2.5 pb-1 text-xs font-medium text-[#71717A]">{t.common.recentChats}</div>
 
         {!canPersist ? (
-          <div className="mx-1 p-3 rounded-lg bg-white/70 dark:bg-[#1C1C20]/70 border border-[#18181B]/8 dark:border-white/8 text-xs text-[#52525B] dark:text-[#A1A1AA] space-y-2 leading-relaxed">
+          <div className="mx-1 p-3 rounded-lg bg-white/70 dark:bg-[#11100E]/72 border border-[#18181B]/8 dark:border-[#D6AD65]/14 text-xs text-[#52525B] dark:text-[#A6A19A] space-y-2 leading-relaxed">
             <p>
               {isGuest
                 ? 'Guest chats stay only for this browser session.'
@@ -623,7 +624,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => openAuth(user ? 'register' : 'signin')}
-              className="font-medium text-[#9A6D2E] dark:text-[#C5A46D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+              className="font-medium text-[#9A6D2E] dark:text-[#D6AD65] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
             >
               {user ? 'Create verified account' : t.common.signIn}
             </button>
@@ -643,8 +644,8 @@ export default function App() {
                 key={session.id}
                 className={`group h-9 flex items-center gap-1 rounded-lg px-2.5 transition-colors ${
                   isSelected
-                    ? 'bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 text-[#18181B] dark:text-[#F4F4F5]'
-                    : 'text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 border border-transparent'
+                    ? 'bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 text-[#18181B] dark:text-[#F3EFE8]'
+                    : 'text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 border border-transparent'
                 }`}
               >
                 <button
@@ -675,12 +676,12 @@ export default function App() {
       </div>
 
       {/* Rail Footer */}
-      <div className="p-2.5 border-t border-[#18181B]/8 dark:border-white/8 space-y-1 shrink-0">
+      <div className="p-2.5 border-t border-[#18181B]/8 dark:border-[#D6AD65]/14 space-y-1 shrink-0">
         <button
           type="button"
           onClick={handleToggleTheme}
           aria-label={darkMode ? t.common.lightMode : t.common.darkMode}
-          className="w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 hover:text-[#18181B] dark:hover:text-[#F4F4F5] flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+          className="w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 hover:text-[#18181B] dark:hover:text-[#F3EFE8] flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
         >
           {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           <span>{darkMode ? t.common.lightMode : t.common.darkMode}</span>
@@ -689,9 +690,9 @@ export default function App() {
         <button
           type="button"
           onClick={() => (user ? enterWorkspaceTab('account') : openAuth('signin'))}
-          className="w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#18181B]/5 dark:hover:bg-white/5 flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+          className="w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[#18181B] dark:text-[#F3EFE8] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/8 flex items-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
         >
-          <UserIcon className="w-4 h-4 shrink-0 text-[#52525B] dark:text-[#A1A1AA]" />
+          <UserIcon className="w-4 h-4 shrink-0 text-[#52525B] dark:text-[#A6A19A]" />
           <span className="truncate">
             {user ? profile?.displayName || (isGuest ? t.common.guestSession : t.nav.account) : t.common.signIn}
           </span>
@@ -703,7 +704,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <IntroAnimation />
-      <div className="min-h-screen bg-[#FCFCFA] dark:bg-[#141416] text-[#18181B] dark:text-[#F4F4F5] font-sans selection:bg-[#C5A46D] selection:text-[#18181B]">
+      <div className="min-h-screen bg-[#FCFCFA] dark:bg-[#080807] text-[#18181B] dark:text-[#F3EFE8] font-sans selection:bg-[#D6AD65] selection:text-[#080807]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#18181B] focus:text-white focus:text-xs focus:font-medium"
@@ -719,35 +720,35 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25, ease: EASE_LUXURY }}
-              className="relative min-h-screen flex flex-col"
+              className="relative min-h-screen flex flex-col bg-[#FCFCFA] dark:bg-[#080807] overflow-x-clip"
             >
-              <AmbientBackdrop />
+              <HeroLiquidGoldBackdrop />
 
               {/* Top Bar Contract: Wordmark — 5 nav links — 1 primary action */}
               <header
                 className={`sticky top-0 z-30 w-full transition-all duration-300 ${
                   heroScrolled
-                    ? 'bg-[#FCFCFA]/82 dark:bg-[#141416]/82 backdrop-blur-md border-b border-[#18181B]/10 dark:border-white/10 shadow-[0_6px_28px_-18px_rgba(24,24,27,0.22)]'
-                    : 'bg-transparent border-b border-[#18181B]/8 dark:border-white/8'
+                    ? 'bg-[#FCFCFA]/84 dark:bg-[#080807]/82 backdrop-blur-md border-b border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-[0_6px_28px_-18px_rgba(8,8,7,0.55)]'
+                    : 'bg-transparent border-b border-[#18181B]/8 dark:border-[#D6AD65]/14'
                 }`}
               >
                 <div className="px-6 lg:px-10 h-16 flex items-center justify-between gap-8 max-w-7xl w-full mx-auto">
                   <button
                     type="button"
                     onClick={() => setViewMode('hero')}
-                    className="group inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded-lg"
+                    className="group inline-flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65] rounded-lg"
                   >
-                    <span className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-[#C5A46D] text-white dark:text-[#141416] inline-flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105">
+                    <span className="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-[#D6AD65] text-white dark:text-[#080807] inline-flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105 shadow-xs">
                       <Compass className="w-4 h-4" />
                     </span>
-                    <span className="font-semibold text-base tracking-tight whitespace-nowrap">
+                    <span className="font-semibold text-base tracking-tight whitespace-nowrap text-[#18181B] dark:text-[#F3EFE8]">
                       Taverse AI
                     </span>
                   </button>
 
                   <nav
                     aria-label="Primary navigation"
-                    className="hidden md:flex items-center gap-1.5 text-sm text-[#52525B] dark:text-[#A1A1AA]"
+                    className="hidden md:flex items-center gap-1.5 text-sm text-[#52525B] dark:text-[#A6A19A]"
                   >
                     {[
                       { id: 'chat' as const, label: t.nav.chat },
@@ -762,10 +763,10 @@ export default function App() {
                           key={navItem.id}
                           type="button"
                           onClick={() => enterWorkspaceTab(navItem.id)}
-                          className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
+                          className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65] ${
                             isCurrent
-                              ? 'text-[#18181B] dark:text-[#F4F4F5]'
-                              : 'hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                              ? 'text-[#18181B] dark:text-[#F3EFE8]'
+                              : 'hover:text-[#9A6D2E] dark:hover:text-[#F6D18A]'
                           }`}
                         >
                           {isCurrent && (
@@ -773,7 +774,7 @@ export default function App() {
                               layoutId="top-nav-active-pill"
                               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-lg bg-[#18181B]/5 dark:bg-white/10"
+                              className="absolute inset-0 rounded-full bg-[#18181B]/6 dark:bg-[#11100E]/75 border border-[#18181B]/12 dark:border-[#D6AD65]/35"
                             />
                           )}
                           <span className="relative z-10">{navItem.label}</span>
@@ -790,7 +791,7 @@ export default function App() {
                       transition={{ duration: 0.2, ease: EASE_LUXURY }}
                       onClick={handleToggleTheme}
                       aria-label={darkMode ? t.common.lightMode : t.common.darkMode}
-                      className="w-10 h-10 rounded-lg border border-[#18181B]/10 dark:border-white/10 inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:border-[#9A6D2E]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                      className="w-10 h-10 rounded-full border border-[#18181B]/12 dark:border-[#D6AD65]/22 bg-transparent dark:bg-[#11100E]/60 inline-flex items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:text-[#9A6D2E] dark:hover:text-[#F6D18A] hover:border-[#9A6D2E]/50 dark:hover:border-[#D6AD65]/55 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                     >
                       {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                     </motion.button>
@@ -798,7 +799,7 @@ export default function App() {
                     <MagneticButton
                       type="button"
                       onClick={() => (user ? enterWorkspaceTab('account') : openAuth('signin'))}
-                      className="px-4 h-10 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-xs font-medium hover:opacity-95 shadow-xs transition-opacity whitespace-nowrap shrink-0 inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                      className="px-4 h-10 rounded-full bg-[#18181B] dark:bg-[#F3EFE8] text-white dark:text-[#080807] text-xs font-medium hover:opacity-95 shadow-xs transition-opacity whitespace-nowrap shrink-0 inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                     >
                       <UserIcon className="w-3.5 h-3.5" />
                       <span className="max-w-[110px] truncate">
@@ -813,31 +814,33 @@ export default function App() {
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative z-10 flex-1 flex items-center max-w-6xl w-full mx-auto px-6 py-10 lg:py-16 focus:outline-none"
+                className="relative z-10 flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-6 lg:px-10 py-10 lg:py-14 focus:outline-none"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center w-full">
                   <div className="lg:col-span-6 space-y-6">
                     <motion.p
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.42, ease: EASE_LUXURY }}
-                      className="text-xs font-medium text-[#9A6D2E] dark:text-[#C5A46D] inline-flex items-center gap-2"
+                      className="text-xs font-medium text-[#9A6D2E] dark:text-[#D6AD65] inline-flex items-center gap-2 tracking-wide"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D] animate-pulse" aria-hidden="true" />
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#D6AD65] shadow-[0_0_8px_rgba(214,173,101,0.65)]"
+                        aria-hidden="true"
+                      />
                       <span>{t.hero.badge}</span>
                     </motion.p>
 
-                    <WordRevealHeading
-                      as="h1"
+                    <HeroHeadline
                       text={t.hero.headline}
-                      className="font-serif font-semibold text-4xl sm:text-5xl lg:text-[54px] tracking-tight leading-[1.08] text-balance text-[#18181B] dark:text-[#F4F4F5]"
+                      className="font-serif font-semibold text-4xl sm:text-5xl lg:text-[58px] tracking-[-0.02em] leading-[1.06] text-balance text-[#18181B] dark:text-[#F3EFE8]"
                     />
 
                     <motion.p
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.48, delay: 0.14, ease: EASE_LUXURY }}
-                      className="text-base text-[#52525B] dark:text-[#A1A1AA] leading-relaxed max-w-xl"
+                      className="text-[15px] sm:text-base text-[#52525B] dark:text-[#A6A19A] leading-relaxed max-w-lg"
                     >
                       {t.hero.subtitle}
                     </motion.p>
@@ -846,8 +849,14 @@ export default function App() {
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.48, delay: 0.22, ease: EASE_LUXURY }}
+                      className="pt-1"
                     >
-                      <AnimatedAiInputFrame focused={heroInputFocused} className="rounded-2xl">
+                      <AnimatedAiInputFrame
+                        focused={heroInputFocused}
+                        className="rounded-2xl max-w-xl"
+                        surfaceClassName="bg-white/95 dark:bg-[#11100E]/82 backdrop-blur-md border border-[#18181B]/10 dark:border-[#D6AD65]/25"
+                        haloClassName="from-[#D6AD65]/18 via-[#9A6D2E]/10 to-[#F6D18A]/18"
+                      >
                         <form
                           onSubmit={(e) => {
                             e.preventDefault();
@@ -857,25 +866,31 @@ export default function App() {
                               enterWorkspaceTab('chat');
                             }
                           }}
-                          className="rounded-2xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                          className="rounded-2xl p-2 pl-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
                         >
-                          <label htmlFor="hero-trip-prompt" className="sr-only">
-                            {t.hero.askPlaceholder}
-                          </label>
-                          <input
-                            id="hero-trip-prompt"
-                            type="text"
-                            maxLength={500}
-                            value={heroInput}
-                            onFocus={() => setHeroInputFocused(true)}
-                            onBlur={() => setHeroInputFocused(false)}
-                            onChange={(e) => setHeroInput(e.target.value)}
-                            placeholder={heroTypingPlaceholder || t.hero.askPlaceholder}
-                            className="flex-1 bg-transparent px-3 py-2.5 text-sm text-[#18181B] dark:text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
-                          />
+                          <div className="flex items-center flex-1 gap-2 min-w-0">
+                            <Sparkles
+                              className="w-4 h-4 text-[#9A6D2E] dark:text-[#D6AD65] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <label htmlFor="hero-trip-prompt" className="sr-only">
+                              {t.hero.askPlaceholder}
+                            </label>
+                            <input
+                              id="hero-trip-prompt"
+                              type="text"
+                              maxLength={500}
+                              value={heroInput}
+                              onFocus={() => setHeroInputFocused(true)}
+                              onBlur={() => setHeroInputFocused(false)}
+                              onChange={(e) => setHeroInput(e.target.value)}
+                              placeholder={heroTypingPlaceholder || t.hero.askPlaceholder}
+                              className="flex-1 min-w-0 bg-transparent px-1 py-2.5 text-sm text-[#18181B] dark:text-[#F3EFE8] placeholder:text-[#71717A] dark:placeholder:text-[#A6A19A]/70 focus:outline-none"
+                            />
+                          </div>
                           <MagneticButton
                             type="submit"
-                            className="group/send min-h-[44px] px-5 py-2.5 rounded-xl bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-xs font-medium inline-flex items-center justify-center gap-2 hover:opacity-95 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                            className="group/send min-h-[44px] px-5 py-2.5 rounded-full bg-[#18181B] dark:bg-[#F3EFE8] hover:dark:bg-[#F6D18A] text-white dark:text-[#080807] text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-xs dark:shadow-[0_0_22px_-8px_rgba(246,209,138,0.55)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                           >
                             <span>{t.hero.askCta}</span>
                             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/send:translate-x-0.5" />
@@ -891,7 +906,7 @@ export default function App() {
                         hidden: {},
                         visible: { transition: { staggerChildren: 0.06, delayChildren: 0.28 } },
                       }}
-                      className="flex flex-wrap items-center gap-2"
+                      className="flex flex-wrap items-center gap-2.5"
                     >
                       {t.chat.suggestionChips.slice(0, 3).map((item) => (
                         <motion.button
@@ -901,10 +916,10 @@ export default function App() {
                             hidden: { opacity: 0, y: 8 },
                             visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE_LUXURY } },
                           }}
-                          whileHover={{ y: -2, scale: 1.02 }}
-                          whileTap={{ scale: 0.96 }}
+                          whileHover={{ y: -2 }}
+                          whileTap={{ scale: 0.97 }}
                           onClick={() => openChatWithPrompt(item.prompt, true)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F4F3EF] dark:bg-[#1C1C20] border border-[#18181B]/8 dark:border-white/8 text-xs text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:border-[#9A6D2E]/70 hover:shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                          className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#F4F3EF]/85 dark:bg-[#11100E]/70 backdrop-blur-sm border border-[#18181B]/10 dark:border-[#D6AD65]/24 text-xs text-[#52525B] dark:text-[#C8C2B8] hover:text-[#18181B] dark:hover:text-[#F6D18A] hover:border-[#9A6D2E]/65 dark:hover:border-[#D6AD65]/65 dark:hover:shadow-[0_0_16px_-8px_rgba(214,173,101,0.5)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                         >
                           {item.label}
                         </motion.button>
@@ -915,16 +930,19 @@ export default function App() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.45, delay: 0.36 }}
-                      className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#71717A]"
+                      className="flex flex-wrap items-center gap-3.5 pt-2 text-xs text-[#71717A] dark:text-[#A6A19A]"
                     >
                       <button
                         type="button"
                         onClick={() => enterWorkspaceTab('chat')}
-                        className="taverse-nav-link font-medium text-[#18181B] dark:text-[#F4F4F5] hover:text-[#9A6D2E] dark:hover:text-[#C5A46D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                        className="px-3.5 py-1.5 rounded-full bg-[#18181B]/5 dark:bg-[#11100E]/70 border border-[#18181B]/10 dark:border-[#D6AD65]/22 font-medium text-[#18181B] dark:text-[#F3EFE8] hover:border-[#9A6D2E]/60 dark:hover:border-[#D6AD65]/55 hover:text-[#9A6D2E] dark:hover:text-[#F6D18A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                       >
                         {t.hero.openWorkspace}
                       </button>
-                      <span aria-hidden="true">·</span>
+                      <span
+                        className="w-1 h-1 rounded-full bg-[#9A6D2E]/60 dark:bg-[#D6AD65]/70"
+                        aria-hidden="true"
+                      />
                       <span>{t.hero.footerNote}</span>
                     </motion.div>
                   </div>
@@ -936,72 +954,59 @@ export default function App() {
                     style={{ y: heroImageY }}
                     className="lg:col-span-6"
                   >
-                    <TiltGlowCard
-                      tiltMaxDeg={3}
-                      className="rounded-2xl border border-[#18181B]/10 dark:border-white/10 aspect-[4/3] bg-[#F4F3EF] dark:bg-[#1C1C20] shadow-md"
-                    >
-                      <div className="relative w-full h-full overflow-hidden rounded-[inherit]">
-                        <img
-                          src="/src/assets/images/hero_travel_banner_1798469170872.jpg"
-                          srcSet="/images/hero_travel_banner_1798469170872-mobile.webp 640w, /images/hero_travel_banner_1798469170872-desktop.webp 1280w"
-                          sizes="(max-width: 768px) 100vw, 1280px"
-                          width="1280"
-                          height="960"
-                          alt="Mountain valley retreat in Himachal Pradesh surrounded by pine slopes"
-                          fetchPriority="high"
-                          decoding="sync"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
-                          <div className="text-xs text-white/80 mb-1">{t.hero.featuredRegion}</div>
-                          <h2 className="font-serif text-2xl sm:text-3xl font-semibold mb-4 text-balance">
-                            {t.hero.featuredTitle}
-                          </h2>
-                          <MagneticButton
-                            type="button"
-                            onClick={() => openPlannerWithDestination('Himachal Pradesh')}
-                            className="group/cta inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-xs font-medium w-fit transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                          >
-                            <span>{t.hero.draftItinerary}</span>
-                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
-                          </MagneticButton>
-                        </div>
-                      </div>
-                    </TiltGlowCard>
+                    <FeaturedDestinationCarousel
+                      defaultRegionLabel={t.hero.featuredRegion}
+                      defaultTitle={t.hero.featuredTitle}
+                      draftItineraryLabel={t.hero.draftItinerary}
+                      onDraftItinerary={openPlannerWithDestination}
+                    />
                   </motion.div>
                 </div>
+
+                {/* Minimal Scroll-to-Explore Indicator */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.55 }}
+                  aria-hidden="true"
+                  className="hidden lg:flex items-center gap-3 mt-10 text-[11px] text-[#71717A] dark:text-[#A6A19A]/75 select-none"
+                >
+                  <span className="relative w-4 h-7 rounded-full border border-[#71717A]/45 dark:border-[#D6AD65]/40 inline-flex justify-center pt-1.5">
+                    <span className="w-1 h-1 rounded-full bg-[#9A6D2E] dark:bg-[#D6AD65] taverse-scroll-dot" />
+                  </span>
+                  <span className="tracking-wide">Scroll to explore</span>
+                </motion.div>
               </main>
 
           {/* Quiet Footer */}
-          <footer className="border-t border-[#18181B]/8 dark:border-white/8 px-6 lg:px-10 py-5 max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#71717A]">
+          <footer className="relative z-10 border-t border-[#18181B]/8 dark:border-[#D6AD65]/12 px-6 lg:px-10 py-5 max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#71717A] dark:text-[#A6A19A]">
             <div>© 2026 Taverse AI</div>
             <div className="flex flex-wrap items-center gap-5">
               <button
                 type="button"
                 onClick={() => enterWorkspaceTab('about')}
-                className="hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                className="hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
               >
                 About
               </button>
               <button
                 type="button"
                 onClick={() => enterWorkspaceTab('contact')}
-                className="hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                className="hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
               >
                 Contact
               </button>
               <button
                 type="button"
                 onClick={() => setInfoDialogTopic('Privacy')}
-                className="hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                className="hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
               >
                 Privacy
               </button>
               <button
                 type="button"
                 onClick={() => setInfoDialogTopic('Terms')}
-                className="hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                className="hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
               >
                 Terms
               </button>
@@ -1012,7 +1017,7 @@ export default function App() {
                     setAdminSection('overview');
                     enterWorkspaceTab('admin');
                   }}
-                  className="font-medium text-[#9A6D2E] dark:text-[#C5A46D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
+                  className="font-medium text-[#9A6D2E] dark:text-[#D6AD65] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] rounded"
                 >
                   Admin studio
                 </button>
@@ -1028,8 +1033,10 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: EASE_LUXURY }}
-              className="h-dvh flex overflow-hidden"
+              className="relative h-dvh flex overflow-hidden bg-[#FCFCFA] dark:bg-[#080807]"
             >
+              <HeroLiquidGoldBackdrop variant="workspace" />
+
               <AnimatePresence initial={false}>
                 {desktopSidebarOpen && (
                   <motion.aside
@@ -1039,7 +1046,7 @@ export default function App() {
                     animate={{ width: 260, opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.24, ease: EASE_LUXURY }}
-                    className="hidden lg:flex shrink-0 flex-col overflow-hidden bg-[#F4F3EF] dark:bg-[#101012] border-r border-[#18181B]/8 dark:border-white/8"
+                    className="relative z-10 hidden lg:flex shrink-0 flex-col overflow-hidden bg-[#F4F3EF]/85 dark:bg-[#0B0A08]/80 backdrop-blur-xl border-r border-[#18181B]/8 dark:border-[#D6AD65]/16"
                   >
                     <div className="w-[260px] h-full flex flex-col">
                       {renderSidebarContent(false)}
@@ -1058,7 +1065,7 @@ export default function App() {
                       transition={{ duration: 0.2 }}
                       onClick={() => setMobileDrawerOpen(false)}
                       aria-hidden="true"
-                      className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+                      className="fixed inset-0 bg-black/60 backdrop-blur-xs"
                     />
                     <motion.aside
                       id="mobile-workspace-drawer"
@@ -1069,7 +1076,7 @@ export default function App() {
                       animate={{ x: 0 }}
                       exit={{ x: '-100%' }}
                       transition={{ duration: 0.26, ease: EASE_LUXURY }}
-                      className="relative z-10 w-[280px] max-w-[85vw] h-full bg-[#F4F3EF] dark:bg-[#101012] border-r border-[#18181B]/10 dark:border-white/10 flex flex-col shadow-xl"
+                      className="relative z-10 w-[280px] max-w-[85vw] h-full bg-[#F4F3EF] dark:bg-[#0B0A08]/95 backdrop-blur-xl border-r border-[#18181B]/10 dark:border-[#D6AD65]/22 flex flex-col shadow-2xl"
                     >
                       {renderSidebarContent(true)}
                     </motion.aside>
@@ -1078,8 +1085,8 @@ export default function App() {
               </AnimatePresence>
 
           {/* Main Column */}
-          <div className="flex-1 flex flex-col min-w-0 h-full">
-            <header className="h-14 shrink-0 px-4 sm:px-6 border-b border-[#18181B]/8 dark:border-white/8 bg-[#FCFCFA] dark:bg-[#141416] flex items-center justify-between gap-4">
+          <div className="relative z-10 flex-1 flex flex-col min-w-0 h-full">
+            <header className="h-14 shrink-0 px-4 sm:px-6 border-b border-[#18181B]/8 dark:border-[#D6AD65]/16 bg-[#FCFCFA]/82 dark:bg-[#080807]/72 backdrop-blur-xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
@@ -1087,7 +1094,7 @@ export default function App() {
                   aria-label="Open menu"
                   aria-expanded={mobileDrawerOpen}
                   aria-controls="mobile-workspace-drawer"
-                  className="lg:hidden w-11 h-11 -ml-2 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                  className="lg:hidden w-11 h-11 -ml-2 rounded-lg inline-flex items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
@@ -1097,13 +1104,13 @@ export default function App() {
                     type="button"
                     onClick={() => setDesktopSidebarOpen(true)}
                     aria-label="Expand sidebar"
-                    className="hidden lg:inline-flex w-9 h-9 rounded-lg items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#18181B]/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                    className="hidden lg:inline-flex w-9 h-9 rounded-lg items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:bg-[#18181B]/5 dark:hover:bg-[#D6AD65]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                   >
                     <PanelLeftOpen className="w-4 h-4" />
                   </button>
                 )}
 
-                <span className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5] truncate">
+                <span className="text-sm font-medium text-[#18181B] dark:text-[#F3EFE8] truncate">
                   {localizedTabLabels[activeTab]}
                 </span>
               </div>
@@ -1114,7 +1121,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setViewMode('hero')}
-                  className="hidden sm:inline-flex px-3 h-10 rounded-lg border border-[#18181B]/10 dark:border-white/10 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                  className="hidden sm:inline-flex px-3.5 h-9 rounded-full border border-[#18181B]/10 dark:border-[#D6AD65]/22 bg-transparent dark:bg-[#11100E]/60 text-xs font-medium text-[#52525B] dark:text-[#C8C2B8] hover:text-[#18181B] dark:hover:text-[#F6D18A] hover:border-[#9A6D2E]/60 dark:hover:border-[#D6AD65]/55 items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                 >
                   {t.nav.overview}
                 </button>
@@ -1122,7 +1129,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => (user ? enterWorkspaceTab('account') : openAuth('signin'))}
-                  className="px-3.5 h-10 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-xs font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                  className="px-4 h-9 rounded-full bg-[#18181B] dark:bg-[#F3EFE8] hover:dark:bg-[#F6D18A] text-white dark:text-[#080807] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6AD65]"
                 >
                   <UserIcon className="w-3.5 h-3.5" />
                   <span className="max-w-[96px] truncate">
@@ -1207,7 +1214,7 @@ export default function App() {
                   {activeTab === 'admin' && (
                     <div>
                       {isVerified && isAdmin && (
-                        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 flex flex-wrap items-center gap-2 border-b border-[#18181B]/10 dark:border-white/10 pb-4">
+                        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 flex flex-wrap items-center gap-2 border-b border-[#18181B]/10 dark:border-[#D6AD65]/18 pb-4">
                           {(
                             [
                               { id: 'overview', label: 'Overview' },
@@ -1224,8 +1231,8 @@ export default function App() {
                               onClick={() => setAdminSection(tab.id)}
                               className={`relative px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
                                 adminSection === tab.id
-                                  ? 'text-white dark:text-[#141416] border-transparent'
-                                  : 'bg-white dark:bg-[#1C1C20] text-[#52525B] dark:text-[#A1A1AA] border-[#18181B]/10 dark:border-white/10 hover:border-[#9A6D2E]'
+                                  ? 'text-white dark:text-[#080807] border-transparent'
+                                  : 'bg-white dark:bg-[#11100E]/86 text-[#52525B] dark:text-[#A6A19A] border-[#18181B]/10 dark:border-[#D6AD65]/18 hover:border-[#9A6D2E]'
                               }`}
                             >
                               {adminSection === tab.id && (
@@ -1233,7 +1240,7 @@ export default function App() {
                                   layoutId="admin-studio-tab-pill"
                                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                                   aria-hidden="true"
-                                  className="absolute inset-0 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5]"
+                                  className="absolute inset-0 rounded-lg bg-[#18181B] dark:bg-[#F3EFE8]"
                                 />
                               )}
                               <span className="relative z-10">{tab.label}</span>
@@ -1265,25 +1272,25 @@ export default function App() {
                         <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
                           About Taverse AI
                         </h1>
-                        <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+                        <p className="text-sm text-[#52525B] dark:text-[#A6A19A]">
                           Empowering travellers with honest estimates and conversational trip curation.
                         </p>
                       </div>
 
-                      <div className="bg-white dark:bg-[#1C1C20] rounded-2xl border border-[#18181B]/10 dark:border-white/10 p-6 sm:p-8 space-y-5">
-                        <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                      <div className="bg-white dark:bg-[#11100E]/86 rounded-2xl border border-[#18181B]/10 dark:border-[#D6AD65]/18 p-6 sm:p-8 space-y-5">
+                        <p className="text-sm text-[#52525B] dark:text-[#A6A19A] leading-relaxed">
                           Taverse AI separates creative itinerary drafting from financial arithmetic. Calculations run deterministically in the application, prices stay clearly labelled as estimated or verified, and personal notes or documents remain private to your account.
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div className="p-4 rounded-xl bg-[#F4F3EF] dark:bg-[#141416] border border-[#18181B]/8 dark:border-white/8">
+                          <div className="p-4 rounded-xl bg-[#F4F3EF] dark:bg-[#080807] border border-[#18181B]/8 dark:border-[#D6AD65]/14">
                             <h2 className="font-semibold text-sm mb-1">India first and worldwide</h2>
-                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                            <p className="text-xs text-[#52525B] dark:text-[#A6A19A]">
                               Regional depth across seven Indian languages alongside international routes.
                             </p>
                           </div>
-                          <div className="p-4 rounded-xl bg-[#F4F3EF] dark:bg-[#141416] border border-[#18181B]/8 dark:border-white/8">
+                          <div className="p-4 rounded-xl bg-[#F4F3EF] dark:bg-[#080807] border border-[#18181B]/8 dark:border-[#D6AD65]/14">
                             <h2 className="font-semibold text-sm mb-1">Private by default</h2>
-                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                            <p className="text-xs text-[#52525B] dark:text-[#A6A19A]">
                               Personal documents and itineraries stay scoped to your account and never feed public search.
                             </p>
                           </div>
@@ -1298,12 +1305,12 @@ export default function App() {
                         <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
                           Contact and support
                         </h1>
-                        <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+                        <p className="text-sm text-[#52525B] dark:text-[#A6A19A]">
                           Share product feedback or destination suggestions.
                         </p>
                       </div>
 
-                      <div className="bg-white dark:bg-[#1C1C20] rounded-2xl border border-[#18181B]/10 dark:border-white/10 p-6 sm:p-8 space-y-4">
+                      <div className="bg-white dark:bg-[#11100E]/86 rounded-2xl border border-[#18181B]/10 dark:border-[#D6AD65]/18 p-6 sm:p-8 space-y-4">
                         <div>
                           <label htmlFor="contact-name" className="block text-xs font-medium mb-1.5">
                             Your name
@@ -1312,7 +1319,7 @@ export default function App() {
                             id="contact-name"
                             type="text"
                             placeholder="Ananya Sharma"
-                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#141416] border border-[#18181B]/12 dark:border-white/12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#080807] border border-[#18181B]/12 dark:border-[#D6AD65]/22 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
                           />
                         </div>
                         <div>
@@ -1323,7 +1330,7 @@ export default function App() {
                             id="contact-email"
                             type="email"
                             placeholder="ananya@example.com"
-                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#141416] border border-[#18181B]/12 dark:border-white/12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#080807] border border-[#18181B]/12 dark:border-[#D6AD65]/22 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
                           />
                         </div>
                         <div>
@@ -1334,18 +1341,18 @@ export default function App() {
                             id="contact-msg"
                             rows={4}
                             placeholder="Tell us how we can improve"
-                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#141416] border border-[#18181B]/12 dark:border-white/12 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                            className="w-full px-3.5 py-2.5 rounded-lg bg-[#FCFCFA] dark:bg-[#080807] border border-[#18181B]/12 dark:border-[#D6AD65]/22 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={() => setContactSubmitted(true)}
-                          className="w-full py-2.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-sm font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                          className="w-full py-2.5 rounded-lg bg-[#18181B] dark:bg-[#F3EFE8] text-white dark:text-[#080807] text-sm font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
                         >
                           Send message
                         </button>
                         {contactSubmitted && (
-                          <p role="status" className="text-xs text-[#52525B] dark:text-[#A1A1AA] text-center">
+                          <p role="status" className="text-xs text-[#52525B] dark:text-[#A6A19A] text-center">
                             Thank you. Contact email delivery is currently a local preview without server dispatch.
                           </p>
                         )}
@@ -1382,7 +1389,7 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.96, y: 6 }}
               transition={{ duration: 0.22, ease: EASE_LUXURY }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white dark:bg-[#1C1C20] rounded-2xl p-6 sm:p-8 max-w-md w-full border border-[#18181B]/10 dark:border-white/10 shadow-xl space-y-4"
+              className="bg-white dark:bg-[#11100E]/86 rounded-2xl p-6 sm:p-8 max-w-md w-full border border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-xl space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <h2 id="info-dialog-title" className="text-xl font-semibold">
@@ -1392,18 +1399,18 @@ export default function App() {
                   type="button"
                   onClick={() => setInfoDialogTopic(null)}
                   aria-label="Close dialog"
-                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                  className="p-1.5 rounded-lg text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+              <p className="text-sm text-[#52525B] dark:text-[#A6A19A] leading-relaxed">
                 {INFO_DIALOG_COPY[infoDialogTopic] || ''}
               </p>
               <MagneticButton
                 type="button"
                 onClick={() => setInfoDialogTopic(null)}
-                className="w-full py-2.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#141416] text-xs font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+                className="w-full py-2.5 rounded-lg bg-[#18181B] dark:bg-[#F3EFE8] text-white dark:text-[#080807] text-xs font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
               >
                 Close
               </MagneticButton>
@@ -1439,9 +1446,9 @@ export default function App() {
           >
             <defs>
               <radialGradient id="taverseOceanGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={themeWave.targetDark ? '#141416' : '#FCFCFA'} stopOpacity="1" />
-                <stop offset="60%" stopColor={themeWave.targetDark ? '#1C1C20' : '#F4F3EF'} stopOpacity="0.98" />
-                <stop offset="85%" stopColor="#C5A46D" stopOpacity="0.45" />
+                <stop offset="0%" stopColor={themeWave.targetDark ? '#080807' : '#FCFCFA'} stopOpacity="1" />
+                <stop offset="60%" stopColor={themeWave.targetDark ? '#11100E' : '#F4F3EF'} stopOpacity="0.98" />
+                <stop offset="85%" stopColor="#D6AD65" stopOpacity="0.45" />
                 <stop offset="100%" stopColor="transparent" stopOpacity="0" />
               </radialGradient>
             </defs>

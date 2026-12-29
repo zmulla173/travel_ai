@@ -152,12 +152,34 @@ export function computeMinimalSettlements(balances: MemberBalance[]): Settlement
   return transfers;
 }
 
+function hashStringHex(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/**
+ * Produces a deterministic, Firestore-safe settlement document ID for a directed member pair.
+ */
+export function buildSettlementId(fromMemberId: string, toMemberId: string): string {
+  const safeFrom = fromMemberId.replace(/[^a-zA-Z0-9_\-]/g, '');
+  const safeTo = toMemberId.replace(/[^a-zA-Z0-9_\-]/g, '');
+  const combined = `set_${safeFrom}__${safeTo}`;
+  if (combined.length <= 128) return combined;
+  const digest = hashStringHex(`${fromMemberId}::${toMemberId}`);
+  return `set_${safeFrom.slice(0, 50)}__${safeTo.slice(0, 50)}_${digest}`;
+}
+
 export function buildExpenseSummaryText(
   group: TripGroup,
   expenses: GroupExpense[],
   totalSpent: number,
   balances: MemberBalance[],
   settlements: SettlementTransfer[],
+  paidSettlementIds?: Set<string>,
 ): string {
   const lines: string[] = [
     `Taverse AI — Trip Expense Summary`,
@@ -182,7 +204,9 @@ export function buildExpenseSummaryText(
     lines.push('- Everyone is settled up.');
   } else {
     for (const s of settlements) {
-      lines.push(`- ${s.fromName} pays ${s.toName}: ${formatMoney(s.amount, group.currency)}`);
+      const sid = buildSettlementId(s.fromMemberId, s.toMemberId);
+      const tag = paidSettlementIds?.has(sid) ? ' [PAID]' : ' [PENDING]';
+      lines.push(`- ${s.fromName} pays ${s.toName}: ${formatMoney(s.amount, group.currency)}${tag}`);
     }
   }
 

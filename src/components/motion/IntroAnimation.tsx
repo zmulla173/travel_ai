@@ -128,7 +128,7 @@ export function IntroAnimation({
             duration: 0.38,
             ease: EASE_LUXURY,
           }}
-          className="fixed inset-0 z-[70] h-dvh w-full overflow-hidden flex flex-col items-center justify-center px-6 bg-[#FCFCFA] dark:bg-[#141416] text-[#18181B] dark:text-[#F4F4F5] select-none"
+          className="fixed inset-0 z-[70] h-dvh w-full overflow-hidden flex flex-col items-center justify-center px-6 bg-[#FCFCFA] dark:bg-[#080807] text-[#18181B] dark:text-[#F3EFE8] select-none"
         >
           {/* Step 1 (0 - 0.4s): Subtle ambient theme-matched gradient glow */}
           <motion.div
@@ -149,7 +149,7 @@ export function IntroAnimation({
             whileHover={{ opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.3 }}
             onClick={finishIntro}
-            className="absolute top-5 right-5 sm:top-7 sm:right-8 px-3 py-1.5 rounded-lg text-[11px] font-medium tracking-wide text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
+            className="absolute top-5 right-5 sm:top-7 sm:right-8 px-3 py-1.5 rounded-lg text-[11px] font-medium tracking-wide text-[#52525B] dark:text-[#A6A19A] hover:text-[#18181B] dark:hover:text-[#F3EFE8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E]"
           >
             Skip
           </motion.button>
@@ -235,7 +235,7 @@ export function IntroAnimation({
                     strokeWidth="1.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="text-[#18181B] dark:text-[#F4F4F5]"
+                    className="text-[#18181B] dark:text-[#F3EFE8]"
                   />
                 </motion.g>
               </svg>
@@ -263,7 +263,7 @@ export function IntroAnimation({
                 className="relative p-[1.5px] rounded-[20px] overflow-hidden shadow-[0_14px_40px_-14px_rgba(24,24,27,0.35)] dark:shadow-[0_14px_40px_-14px_rgba(0,0,0,0.65)]"
               >
                 <div className="taverse-conic-spinner opacity-75" />
-                <div className="relative z-10 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[18px] bg-[#18181B] dark:bg-[#C5A46D] text-white dark:text-[#141416] flex items-center justify-center">
+                <div className="relative z-10 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[18px] bg-[#18181B] dark:bg-[#D6AD65] text-white dark:text-[#080807] flex items-center justify-center">
                   <motion.span
                     initial={{ rotate: -25 }}
                     animate={{ rotate: 0 }}
@@ -282,7 +282,7 @@ export function IntroAnimation({
                 initial={{ opacity: 0, letterSpacing: '0.38em', y: 6 }}
                 animate={{ opacity: 1, letterSpacing: '0.20em', y: 0 }}
                 transition={{ delay: 1.92, duration: 0.48, ease: EASE_LUXURY }}
-                className="text-lg sm:text-xl font-semibold tracking-[0.20em] text-[#18181B] dark:text-[#F4F4F5] pl-[0.20em]"
+                className="text-lg sm:text-xl font-semibold tracking-[0.20em] text-[#18181B] dark:text-[#F3EFE8] pl-[0.20em]"
               >
                 {brandName}
               </motion.div>
@@ -291,7 +291,7 @@ export function IntroAnimation({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2.12, duration: 0.4, ease: EASE_LUXURY }}
-                className="font-serif italic text-base sm:text-lg text-[#9A6D2E] dark:text-[#C5A46D]"
+                className="font-serif italic text-base sm:text-lg text-[#9A6D2E] dark:text-[#D6AD65]"
               >
                 {tagline}
               </motion.p>

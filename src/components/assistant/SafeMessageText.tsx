@@ -9,7 +9,7 @@ function renderInline(text: string): React.ReactNode[] {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+        <strong key={idx} className="font-semibold text-[#18181B] dark:text-[#F3EFE8]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -50,7 +50,7 @@ export function SafeMessageText({ content }: { content: string }) {
       blocks.push(
         <h4
           key={`h-${index}`}
-          className="font-semibold text-base tracking-tight text-[#18181B] dark:text-[#F4F4F5] mt-4 mb-1.5"
+          className="font-semibold text-base tracking-tight text-[#18181B] dark:text-[#F3EFE8] mt-4 mb-1.5"
         >
           {renderInline(text)}
         </h4>,

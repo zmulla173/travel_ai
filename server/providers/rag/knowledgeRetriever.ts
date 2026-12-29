@@ -11,6 +11,7 @@ export interface ApprovedKnowledgeDoc {
   sourceUrl: string;
   reviewDate: string;
   status: 'approved';
+  docKind?: 'destination' | 'faq' | 'knowledge';
 }
 
 export interface RetrievedChunk {
@@ -26,6 +27,7 @@ export interface RetrievedChunk {
   text: string;
   snippet: string;
   score: number;
+  docKind?: 'destination' | 'faq' | 'knowledge';
 }
 
 interface RawChunk {
@@ -39,21 +41,43 @@ interface RawChunk {
   sourceUrl: string;
   reviewDate: string;
   text: string;
+  docKind?: 'destination' | 'faq' | 'knowledge';
 }
 
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes so admin approvals apply quickly while protecting quota
 const MAX_CHUNK_CHARS = 1100;
 const CHUNK_OVERLAP_CHARS = 160;
-const MIN_SCORE_THRESHOLD = 1.0;
+const MIN_SCORE_THRESHOLD = 1.8;
 
 // Only filter purely grammatical noise; keep semantic question and travel terms
 const STOPWORDS = new Set([
   'the', 'and', 'for', 'with', 'that', 'this', 'from', 'was', 'were',
   'have', 'has', 'had', 'into', 'over', 'after', 'before', 'between', 'under',
-  'in', 'to', 'of', 'on', 'at', 'is', 'it', 'a', 'an', 'par', 'ke', 'ki', 'ka', 'se', 'hai', 'aur',
+  'in', 'to', 'of', 'on', 'at', 'is', 'it', 'a', 'an', 'are', 'be', 'been', 'being',
+  'do', 'does', 'did', 'am', 'or', 'if', 'so', 'as', 'by', 'up', 'no', 'not',
+  'me', 'my', 'you', 'your', 'our', 'us', 'they', 'them', 'their', 'we', 'he', 'she',
+  'his', 'her', 'there', 'here', 'then', 'than', 'now', 'out', 'off', 'too', 'very',
+  'just', 'also', 'please', 'pls', 'plz', 'about', 'can', 'could', 'would', 'should',
+  'will', 'shall', 'may', 'might', 'par', 'ke', 'ki', 'ka', 'se', 'hai', 'aur',
+]);
+
+// Generic question/intent words excluded when checking distinctive entity coverage
+const GENERIC_QUERY_TERMS = new Set([
+  'what', 'where', 'when', 'why', 'how', 'which', 'who', 'whom', 'whose',
+  'tell', 'give', 'show', 'list', 'find', 'know', 'want', 'need', 'like', 'help',
+  'best', 'good', 'top', 'time', 'times', 'timing', 'timings', 'hour', 'hours',
+  'open', 'opening', 'close', 'closing', 'closed', 'day', 'days', 'month', 'months',
+  'place', 'places', 'travel', 'travelling', 'traveling', 'trip', 'trips', 'tour',
+  'visit', 'visiting', 'info', 'information', 'detail', 'details', 'guide',
+  'fee', 'fees', 'cost', 'costs', 'price', 'prices', 'fare', 'fares', 'entry',
+  'ticket', 'tickets', 'rate', 'rates', 'budget', 'much', 'many', 'some', 'any',
+  'all', 'more', 'most', 'really', 'actually', 'still', 'get', 'got', 'make', 'take',
 ]);
 
 const SYNONYM_MAP: Record<string, string[]> = {
+  traverse: ['taverse'],
+  taverse: ['traverse'],
+
   cost: ['free', 'price', 'pricing', 'charge', 'charges', 'fee', 'paid', 'subscription', 'pay'],
   pricing: ['free', 'cost', 'price', 'charge', 'subscription', 'paid'],
   price: ['free', 'cost', 'pricing', 'charge', 'fee', 'paid'],
@@ -162,7 +186,73 @@ function tokenize(text: string): string[] {
   return cleaned;
 }
 
+function splitFaqEntries(doc: ApprovedKnowledgeDoc): RawChunk[] | null {
+  const regex = /(?:^|\n)\s*(Q\d+)\.\s*([^\n]+)\n\s*A\.\s*([\s\S]*?)(?=(?:\n\s*Q\d+\.\s*)|(?:\n\s*[A-Z]{4,}\s*\n\s*Q\d+\.)|$)/g;
+  const matches = Array.from(doc.content.matchAll(regex));
+  if (matches.length < 2) return null;
+
+  const chunks: RawChunk[] = [];
+  for (const m of matches) {
+    const qLabel = m[1].trim();
+    const question = m[2].trim();
+    const answer = m[3].replace(/\s*\n+\s*/g, ' ').trim();
+    if (!question || !answer) continue;
+    chunks.push({
+      docId: doc.id,
+      title: question,
+      heading: `${qLabel}. ${question}`.slice(0, 140),
+      place: doc.place,
+      topic: 'FAQ',
+      language: doc.language,
+      sourceName: doc.sourceName,
+      sourceUrl: doc.sourceUrl,
+      reviewDate: doc.reviewDate,
+      text: answer,
+      docKind: 'faq',
+    });
+  }
+  return chunks.length >= 2 ? chunks : null;
+}
+
+function splitNumberedDestinations(doc: ApprovedKnowledgeDoc): RawChunk[] | null {
+  if (!/\bdestinations?\b/i.test(doc.id) && !/\bdestinations?\b/i.test(doc.title)) {
+    return null;
+  }
+  const regex = /(?:^|\n)\s*(\d+)\.\s*([^\n]+)\n([\s\S]*?)(?=(?:\n\s*\d+\.\s*[^\n]+\n)|$)/g;
+  const matches = Array.from(doc.content.matchAll(regex));
+  if (matches.length < 2) return null;
+
+  const chunks: RawChunk[] = [];
+  for (const m of matches) {
+    const placeName = m[2].trim();
+    const body = m[3].trim();
+    if (!placeName || !body || !/overview:/i.test(body)) continue;
+    chunks.push({
+      docId: doc.id,
+      title: `${placeName} — ${doc.title}`,
+      heading: placeName.slice(0, 120),
+      place: placeName,
+      topic: 'Destinations Guide',
+      language: doc.language,
+      sourceName: doc.sourceName,
+      sourceUrl: doc.sourceUrl,
+      reviewDate: doc.reviewDate,
+      text: body,
+      // Keep docKind as 'knowledge' so getApprovedKnowledgeSummary().places only lists canonical destinations collection docs
+      docKind: 'knowledge',
+    });
+  }
+  return chunks.length >= 2 ? chunks : null;
+}
+
 function chunkMarkdownByHeading(doc: ApprovedKnowledgeDoc): RawChunk[] {
+  if (doc.docKind === 'knowledge') {
+    const faqSplit = splitFaqEntries(doc);
+    if (faqSplit) return faqSplit;
+    const destSplit = splitNumberedDestinations(doc);
+    if (destSplit) return destSplit;
+  }
+
   const lines = doc.content.split(/\r?\n/);
   const sections: Array<{ heading: string; body: string }> = [];
   let currentHeading = doc.title;
@@ -197,6 +287,7 @@ function chunkMarkdownByHeading(doc: ApprovedKnowledgeDoc): RawChunk[] {
         sourceUrl: doc.sourceUrl,
         reviewDate: doc.reviewDate,
         text: sec.body,
+        docKind: doc.docKind,
       });
       continue;
     }
@@ -217,6 +308,7 @@ function chunkMarkdownByHeading(doc: ApprovedKnowledgeDoc): RawChunk[] {
           sourceUrl: doc.sourceUrl,
           reviewDate: doc.reviewDate,
           text: slice,
+          docKind: doc.docKind,
         });
       }
       if (end >= sec.body.length) break;
@@ -331,6 +423,7 @@ async function loadApprovedChunks(forceRefresh = false): Promise<RawChunk[]> {
           sourceUrl: rawUrl.startsWith('https://') ? rawUrl : '',
           reviewDate: extractStringField(fields, 'reviewDate') || '',
           status: 'approved',
+          docKind: 'knowledge',
         });
       }
     }
@@ -402,6 +495,7 @@ async function loadApprovedChunks(forceRefresh = false): Promise<RawChunk[]> {
           sourceUrl: '',
           reviewDate: extractStringField(fields, 'reviewDate') || '',
           status: 'approved',
+          docKind: 'destination',
         });
       }
     }
@@ -432,6 +526,7 @@ async function loadApprovedChunks(forceRefresh = false): Promise<RawChunk[]> {
           sourceUrl: '',
           reviewDate: '',
           status: 'approved',
+          docKind: 'faq',
         });
       }
     }
@@ -501,10 +596,15 @@ export async function retrieveRelevantKnowledge(
   if (chunks.length === 0) return [];
 
   const baseTokens = tokenize(cleanQuery);
+  const baseTokenSet = new Set(baseTokens);
+  const distinctiveTokens = Array.from(
+    new Set(baseTokens.filter((tok) => tok.length >= 2 && !GENERIC_QUERY_TERMS.has(tok))),
+  );
   const queryTokens = Array.from(new Set(expandTokens(baseTokens)));
   if (queryTokens.length === 0) return [];
 
   const lowerQuery = cleanQuery.toLowerCase();
+  const normalizedBrandQuery = lowerQuery.replace(/\btraverse\b/g, 'taverse');
   const isEmergencyQuery = /\b(danger|emergency|urgent|sos|police|ambulance|hospital|threat|attack|accident|112)\b/i.test(lowerQuery);
 
   const scored = chunks.map((chunk) => {
@@ -519,8 +619,31 @@ export async function retrieveRelevantKnowledge(
       bodyCounts.set(tok, (bodyCounts.get(tok) || 0) + 1);
     }
 
+    const chunkContainsTokenOrSyn = (tok: string): boolean => {
+      if (
+        titleTokens.has(tok) ||
+        headingTokens.has(tok) ||
+        placeTokens.has(tok) ||
+        topicTokens.has(tok) ||
+        bodyCounts.has(tok)
+      ) {
+        return true;
+      }
+      const syns = SYNONYM_MAP[tok];
+      if (!syns) return false;
+      return syns.some(
+        (s) =>
+          titleTokens.has(s) ||
+          headingTokens.has(s) ||
+          placeTokens.has(s) ||
+          topicTokens.has(s) ||
+          bodyCounts.has(s),
+      );
+    };
+
     let score = 0;
     let matchedCount = 0;
+    let directMatchCount = 0;
 
     for (const qTok of queryTokens) {
       let termScore = 0;
@@ -537,23 +660,49 @@ export async function retrieveRelevantKnowledge(
 
       if (termScore > 0) {
         matchedCount += 1;
+        if (baseTokenSet.has(qTok)) directMatchCount += 1;
         score += termScore;
       }
     }
 
     // Direct title / question match bonus (e.g., FAQ question asked closely)
     const lowerTitle = chunk.title.toLowerCase();
-    if (lowerTitle.length > 3 && (lowerQuery.includes(lowerTitle) || lowerTitle.includes(lowerQuery))) {
+    const hasExactTitleMatch =
+      lowerTitle.length > 3 &&
+      (normalizedBrandQuery.includes(lowerTitle) || lowerTitle.includes(normalizedBrandQuery));
+    if (hasExactTitleMatch) {
       score += 4.5;
     }
 
     // Place name exact containment bonus
-    if (chunk.place && lowerQuery.includes(chunk.place.split(',')[0].toLowerCase().trim())) {
+    const primaryPlace = chunk.place ? chunk.place.split(',')[0].toLowerCase().trim() : '';
+    const hasExactPlaceMatch = Boolean(primaryPlace && normalizedBrandQuery.includes(primaryPlace));
+    if (hasExactPlaceMatch) {
       score += 2.5;
     }
 
+    // Check distinctive entity coverage so missing-KB entities (e.g. "Antarctica Express",
+    // "Xyzland Museum", "Eiffel Tower") do not falsely match unrelated generic FAQs.
+    const matchedDistinctive = distinctiveTokens.filter((tok) => chunkContainsTokenOrSyn(tok)).length;
+    const isEmergencyHit =
+      isEmergencyQuery &&
+      (chunk.docId === 'faq-22' || lowerTitle.includes('emergency') || chunk.text.includes('112'));
+
+    if (!isEmergencyHit && !hasExactTitleMatch && !hasExactPlaceMatch) {
+      if (distinctiveTokens.length >= 2) {
+        const minRequired = Math.ceil(distinctiveTokens.length * 0.5);
+        if (matchedDistinctive < minRequired) {
+          score = 0;
+        }
+      } else if (distinctiveTokens.length === 1 && matchedDistinctive === 0) {
+        score = 0;
+      } else if (directMatchCount === 0 && matchedCount < 2) {
+        score = 0;
+      }
+    }
+
     // High coverage bonus
-    if (matchedCount >= 2) {
+    if (score > 0 && matchedCount >= 2) {
       score += 0.8 * (matchedCount / Math.max(1, baseTokens.length));
     }
 
@@ -563,7 +712,7 @@ export async function retrieveRelevantKnowledge(
     }
 
     // Emergency boost: ensure FAQ-22 is prominently retrieved during emergencies
-    if (isEmergencyQuery && (chunk.docId === 'faq-22' || lowerTitle.includes('emergency') || chunk.text.includes('112'))) {
+    if (isEmergencyHit) {
       score += 20.0;
     }
 
@@ -599,6 +748,7 @@ export async function retrieveRelevantKnowledge(
           ? `${entry.chunk.text.slice(0, 220).trim()}...`
           : entry.chunk.text,
       score: Math.round(entry.score * 100) / 100,
+      docKind: entry.chunk.docKind,
     });
 
     if (selected.length >= topK) break;
@@ -612,13 +762,17 @@ export async function getApprovedKnowledgeSummary(): Promise<{ places: string[];
   const places = Array.from(
     new Set(
       chunks
-        .filter((c) => !c.docId.startsWith('faq-') && c.sourceName !== 'Taverse Editorial Guide')
+        .filter((c) => c.docKind === 'destination')
         .map((c) => c.title.split(',')[0].trim())
         .filter(Boolean),
     ),
   );
   const faqQuestions = Array.from(
-    new Set(chunks.filter((c) => c.docId.startsWith('faq-')).map((c) => c.title)),
+    new Set(
+      chunks
+        .filter((c) => c.docKind === 'faq' || c.docId.startsWith('faq-'))
+        .map((c) => c.title),
+    ),
   );
   return { places, faqQuestions };
 }

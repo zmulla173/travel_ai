@@ -534,6 +534,28 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidGroupSettlement(data, groupId, settlementId) {
+      let keys = [
+        'id', 'groupId', 'ownerId', 'fromMemberId', 'toMemberId',
+        'amount', 'status', 'note', 'settledAt', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(keys)
+        && data.keys().hasOnly(keys)
+        && isValidId(data.id)
+        && data.id == settlementId
+        && isValidId(data.groupId)
+        && data.groupId == groupId
+        && isValidId(data.ownerId)
+        && isValidId(data.fromMemberId)
+        && isValidId(data.toMemberId)
+        && (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 100000000
+        && data.status in ['paid', 'pending']
+        && data.note is string && data.note.size() <= 240
+        && data.settledAt is string && data.settledAt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ---- Users (PII isolated: owner or admin only) ----
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -1058,6 +1080,36 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'amount', 'paidByMemberId', 'splitType', 'splits', 'note', 'expenseDate', 'updatedAt']);
 
         allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(expenseId) && isGroupMember(groupId);
+      }
+
+      match /settlements/{settlementId} {
+        allow get: if isVerifiedUser() && isValidId(groupId) && isValidId(settlementId) && isGroupMember(groupId);
+        allow list: if isVerifiedUser() && isValidId(groupId) && isGroupMember(groupId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(groupId)
+          && isValidId(settlementId)
+          && isGroupMember(groupId)
+          && isValidGroupSettlement(incoming(), groupId, settlementId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser()
+          && isValidId(groupId)
+          && isValidId(settlementId)
+          && isGroupMember(groupId)
+          && isValidGroupSettlement(incoming(), groupId, settlementId)
+          && incoming().id == existing().id
+          && incoming().groupId == existing().groupId
+          && incoming().ownerId == existing().ownerId
+          && incoming().fromMemberId == existing().fromMemberId
+          && incoming().toMemberId == existing().toMemberId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['amount', 'status', 'note', 'settledAt', 'updatedAt']);
+
+        allow delete: if isVerifiedUser() && isValidId(groupId) && isValidId(settlementId) && isGroupMember(groupId);
       }
     }
   }

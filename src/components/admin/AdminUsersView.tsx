@@ -257,7 +257,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
   if (!allowed) {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-5">
-        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#24221D] text-[#8A6D3B] dark:text-[#C5A46D] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#161411] text-[#8A6D3B] dark:text-[#D6AD65] flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
         <h1 className="font-serif text-3xl font-bold">Admin Access Required</h1>
@@ -271,9 +271,9 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#3A352C] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 pb-6">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65]">
             <Users className="w-4 h-4" />
             <span>Admin · Access &amp; Directory</span>
           </div>
@@ -288,7 +288,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
             <button
               type="button"
               onClick={openInviteModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] hover:opacity-90 transition-opacity whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               <MailPlus className="w-3.5 h-3.5" />
               <span>Invite Admin / User</span>
@@ -306,7 +306,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
             type="button"
             onClick={() => void refreshData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-medium bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-medium bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60 whitespace-nowrap"
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
             <span>Refresh</span>
@@ -316,8 +316,8 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
 
       {/* Role Scope Notice for Secondary Admins */}
       {!isOwnerAdmin && (
-        <div className="p-4 rounded-xl bg-[#F6F0E5]/80 dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] text-xs text-[#292722]/80 dark:text-[#F6F0E5]/80 flex items-start gap-2.5">
-          <Lock className="w-4 h-4 text-[#8A6D3B] dark:text-[#C5A46D] shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-[#F6F0E5]/80 dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs text-[#292722]/80 dark:text-[#F6F0E5]/80 flex items-start gap-2.5">
+          <Lock className="w-4 h-4 text-[#8A6D3B] dark:text-[#D6AD65] shrink-0 mt-0.5" />
           <span>
             You have full editorial admin access. Only the primary owner can promote or demote admin roles and manage email invites.
           </span>
@@ -328,10 +328,10 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
       {noticeMessage && (
         <div
           role="status"
-          className="p-4 rounded-xl bg-white dark:bg-[#24221D] border border-[#C5A46D] text-xs text-[#292722] dark:text-[#F6F0E5] flex items-start justify-between gap-3"
+          className="p-4 rounded-xl bg-white dark:bg-[#161411] border border-[#C5A46D] text-xs text-[#292722] dark:text-[#F3EFE8] flex items-start justify-between gap-3"
         >
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#8A6D3B] dark:text-[#C5A46D] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-4 h-4 text-[#8A6D3B] dark:text-[#D6AD65] shrink-0 mt-0.5" />
             <span>{noticeMessage}</span>
           </div>
           <button
@@ -369,7 +369,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl overflow-hidden">
+          <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl overflow-hidden">
             {loading && invites.length === 0 ? (
               <div className="p-8 flex items-center justify-center gap-2 text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65">
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -385,7 +385,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                 <button
                   type="button"
                   onClick={openInviteModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold hover:border-[#C5A46D]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold hover:border-[#C5A46D]"
                 >
                   <MailPlus className="w-3.5 h-3.5" />
                   <span>Send First Invite</span>
@@ -396,7 +396,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                 {/* Desktop table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F6F0E5]/70 dark:bg-[#171612] border-b border-[#D8C5A5] dark:border-[#3A352C] text-[#292722]/75 dark:text-[#F6F0E5]/75">
+                    <thead className="bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 text-[#292722]/75 dark:text-[#F6F0E5]/75">
                       <tr>
                         <th className="py-3 px-4 font-semibold">Invitee</th>
                         <th className="py-3 px-4 font-semibold">Role</th>
@@ -414,7 +414,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                           </td>
                           <td className="py-3 px-4">
                             <span className="inline-flex items-center gap-1 font-medium">
-                              {inv.role === 'admin' && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />}
+                              {inv.role === 'admin' && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />}
                               <span>{inv.role === 'admin' ? 'Admin' : 'Registered User'}</span>
                             </span>
                           </td>
@@ -422,7 +422,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                             <span
                               className={`font-medium capitalize ${
                                 inv.status === 'pending'
-                                  ? 'text-[#8A6D3B] dark:text-[#C5A46D]'
+                                  ? 'text-[#8A6D3B] dark:text-[#D6AD65]'
                                   : inv.status === 'accepted'
                                   ? 'text-emerald-800 dark:text-emerald-300'
                                   : 'text-[#292722]/55 dark:text-[#F6F0E5]/55'
@@ -441,7 +441,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                                   type="button"
                                   disabled={actionBusy}
                                   onClick={() => setConfirmAction({ kind: 'revoke_invite', invite: inv })}
-                                  className="px-3 py-1.5 min-h-[36px] rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] font-medium"
+                                  className="px-3 py-1.5 min-h-[36px] rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] font-medium"
                                 >
                                   Revoke
                                 </button>
@@ -451,7 +451,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                                   type="button"
                                   disabled={actionBusy}
                                   onClick={() => void handleReopenInvite(inv)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] font-medium"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] font-medium"
                                 >
                                   <RotateCcw className="w-3 h-3" />
                                   <span>Re-open</span>
@@ -462,7 +462,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                                 disabled={actionBusy}
                                 onClick={() => setConfirmAction({ kind: 'delete_invite', invite: inv })}
                                 aria-label={`Delete invite for ${inv.email}`}
-                                className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                className="p-2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -488,7 +488,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                         <span
                           className={`text-xs font-semibold capitalize shrink-0 ${
                             inv.status === 'pending'
-                              ? 'text-[#8A6D3B] dark:text-[#C5A46D]'
+                              ? 'text-[#8A6D3B] dark:text-[#D6AD65]'
                               : inv.status === 'accepted'
                               ? 'text-emerald-800 dark:text-emerald-300'
                               : 'text-[#292722]/55 dark:text-[#F6F0E5]/55'
@@ -506,7 +506,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => setConfirmAction({ kind: 'revoke_invite', invite: inv })}
-                            className="flex-1 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold"
+                            className="flex-1 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold"
                           >
                             Revoke
                           </button>
@@ -516,7 +516,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleReopenInvite(inv)}
-                            className="flex-1 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold inline-flex items-center justify-center gap-1"
+                            className="flex-1 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold inline-flex items-center justify-center gap-1"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Re-open</span>
@@ -526,7 +526,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                           type="button"
                           disabled={actionBusy}
                           onClick={() => setConfirmAction({ kind: 'delete_invite', invite: inv })}
-                          className="px-4 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold text-red-700 dark:text-red-300"
+                          className="px-4 py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold text-red-700 dark:text-red-300"
                         >
                           Delete
                         </button>
@@ -555,7 +555,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] bg-white dark:bg-[#24221D] p-1 self-start">
+          <div className="inline-flex rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 bg-white dark:bg-[#161411] p-1 self-start">
             {(
               [
                 { id: 'all', label: `All (${users.length})` },
@@ -585,13 +585,13 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, email, or UID..."
-              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+              className="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
             />
           </div>
         </div>
 
         {/* Table / Cards */}
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl overflow-hidden">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl overflow-hidden">
           {loading ? (
             <div className="p-8 flex items-center justify-center gap-2 text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65">
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -606,7 +606,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
               {/* Desktop table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F6F0E5]/70 dark:bg-[#171612] border-b border-[#D8C5A5] dark:border-[#3A352C] text-[#292722]/75 dark:text-[#F6F0E5]/75">
+                  <thead className="bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 text-[#292722]/75 dark:text-[#F6F0E5]/75">
                     <tr>
                       <th className="py-3 px-4 font-semibold">User</th>
                       <th className="py-3 px-4 font-semibold">Role &amp; Status</th>
@@ -633,7 +633,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="inline-flex items-center gap-1.5 font-semibold capitalize">
-                              {isRowAdmin && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />}
+                              {isRowAdmin && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />}
                               <span>{isRowOwner ? 'Primary Owner' : isRowAdmin ? 'Admin' : u.role}</span>
                             </div>
                             <div className="mt-0.5 text-[11px] text-[#292722]/60 dark:text-[#F6F0E5]/60">
@@ -662,7 +662,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                                   type="button"
                                   disabled={actionBusy}
                                   onClick={() => setConfirmAction({ kind: 'demote', target: u })}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-red-800 dark:text-red-300 font-semibold hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-red-800 dark:text-red-300 font-semibold hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                                 >
                                   <ShieldOff className="w-3.5 h-3.5" />
                                   <span>Remove Admin</span>
@@ -672,9 +672,9 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                                   type="button"
                                   disabled={actionBusy}
                                   onClick={() => setConfirmAction({ kind: 'promote', target: u })}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] font-semibold hover:border-[#C5A46D] transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 font-semibold hover:border-[#C5A46D] transition-colors"
                                 >
-                                  <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />
+                                  <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />
                                   <span>Promote to Admin</span>
                                 </button>
                               ) : (
@@ -708,7 +708,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                           </div>
                         </div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold capitalize shrink-0">
-                          {isRowAdmin && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />}
+                          {isRowAdmin && <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />}
                           <span>{isRowOwner ? 'Owner' : isRowAdmin ? 'Admin' : u.role}</span>
                         </span>
                       </div>
@@ -725,7 +725,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => setConfirmAction({ kind: 'demote', target: u })}
-                            className="w-full py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold text-red-800 dark:text-red-300 inline-flex items-center justify-center gap-1.5"
+                            className="w-full py-2 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold text-red-800 dark:text-red-300 inline-flex items-center justify-center gap-1.5"
                           >
                             <ShieldOff className="w-3.5 h-3.5" />
                             <span>Remove Admin</span>
@@ -735,9 +735,9 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                             type="button"
                             disabled={actionBusy}
                             onClick={() => setConfirmAction({ kind: 'promote', target: u })}
-                            className="w-full py-2 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                            className="w-full py-2 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />
                             <span>Promote to Admin</span>
                           </button>
                         ) : null
@@ -762,7 +762,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
+            className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -806,7 +806,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                   value={inviteName}
                   onChange={(e) => setInviteName(e.target.value)}
                   placeholder="e.g. Priya Rao"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 />
               </div>
 
@@ -822,7 +822,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="teammate@gmail.com"
-                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 />
               </div>
 
@@ -835,11 +835,11 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                     className={`p-3 rounded-xl border text-left transition-colors min-h-[64px] ${
                       inviteRole === 'admin'
                         ? 'border-[#C5A46D] bg-[#C5A46D]/15'
-                        : 'border-[#D8C5A5] dark:border-[#3A352C] bg-[#F6F0E5]/40 dark:bg-[#171612]'
+                        : 'border-[#D8C5A5] dark:border-[#D6AD65]/22 bg-[#F6F0E5]/40 dark:bg-[#11100E]/86'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />
                       <span>Admin</span>
                     </div>
                     <p className="text-[11px] text-[#292722]/65 dark:text-[#F6F0E5]/65 mt-0.5">
@@ -853,11 +853,11 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                     className={`p-3 rounded-xl border text-left transition-colors min-h-[64px] ${
                       inviteRole === 'registered'
                         ? 'border-[#C5A46D] bg-[#C5A46D]/15'
-                        : 'border-[#D8C5A5] dark:border-[#3A352C] bg-[#F6F0E5]/40 dark:bg-[#171612]'
+                        : 'border-[#D8C5A5] dark:border-[#D6AD65]/22 bg-[#F6F0E5]/40 dark:bg-[#11100E]/86'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <Users className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#C5A46D]" />
+                      <Users className="w-3.5 h-3.5 text-[#8A6D3B] dark:text-[#D6AD65]" />
                       <span>Registered User</span>
                     </div>
                     <p className="text-[11px] text-[#292722]/65 dark:text-[#F6F0E5]/65 mt-0.5">
@@ -876,7 +876,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                   type="button"
                   disabled={inviteSubmitting}
                   onClick={() => setInviteModalOpen(false)}
-                  className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold"
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold"
                 >
                   Cancel
                 </button>
@@ -905,7 +905,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <h2 id="confirm-role-title" className="font-serif text-2xl font-bold">
               {confirmAction.kind === 'promote' && 'Promote to Admin?'}
@@ -930,7 +930,7 @@ export function AdminUsersView({ onOpenNotifications }: AdminUsersViewProps) {
                 type="button"
                 disabled={actionBusy}
                 onClick={() => setConfirmAction(null)}
-                className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold"
               >
                 Cancel
               </button>

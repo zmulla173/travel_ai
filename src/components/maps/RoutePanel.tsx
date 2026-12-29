@@ -110,7 +110,7 @@ export function RoutePanel({
 
   return (
     <section
-      className={`no-print bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#2f2b24] ${
+      className={`no-print bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/16 ${
         compact ? 'p-4 space-y-3' : 'p-6 sm:p-8 space-y-5'
       }`}
     >
@@ -118,7 +118,7 @@ export function RoutePanel({
         <div className="flex items-center gap-2">
           <Route className="w-4 h-4 text-[#C5A46D] shrink-0" />
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#C5A46D]">
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-[#8A6D3B] dark:text-[#D6AD65]">
               Routes & Travel Time
             </div>
             {!compact && (
@@ -153,7 +153,7 @@ export function RoutePanel({
               onChange={(e) => setFrom(e.target.value)}
               placeholder="e.g. Jaipur, India"
               maxLength={120}
-              className="w-full px-3 py-2 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs focus:outline-none focus:border-[#C5A46D]"
+              className="w-full px-3 py-2 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs focus:outline-none focus:border-[#C5A46D]"
             />
           </label>
           <label className="block space-y-1">
@@ -166,7 +166,7 @@ export function RoutePanel({
               onChange={(e) => setTo(e.target.value)}
               placeholder="e.g. Udaipur, India"
               maxLength={120}
-              className="w-full px-3 py-2 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#2f2b24] text-xs focus:outline-none focus:border-[#C5A46D]"
+              className="w-full px-3 py-2 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/16 text-xs focus:outline-none focus:border-[#C5A46D]"
             />
           </label>
         </div>
@@ -188,8 +188,8 @@ export function RoutePanel({
                   }}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors ${
                     active
-                      ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#C5A46D] dark:text-[#171612] dark:border-[#C5A46D]'
-                      : 'bg-transparent text-[#292722]/75 dark:text-[#F6F0E5]/75 border-[#D8C5A5] dark:border-[#2f2b24] hover:border-[#C5A46D]'
+                      ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#D6AD65] dark:text-[#080807] dark:border-[#D6AD65]'
+                      : 'bg-transparent text-[#292722]/75 dark:text-[#F6F0E5]/75 border-[#D8C5A5] dark:border-[#D6AD65]/16 hover:border-[#C5A46D]'
                   }`}
                 >
                   <Icon className="w-3 h-3" />
@@ -220,14 +220,14 @@ export function RoutePanel({
       </form>
 
       {!loading && error && (
-        <div className="p-3.5 rounded-2xl bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] text-xs text-[#292722]/80 dark:text-[#F6F0E5]/80 space-y-2">
+        <div className="p-3.5 rounded-2xl bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 text-xs text-[#292722]/80 dark:text-[#F6F0E5]/80 space-y-2">
           <p>{error}</p>
           {fallbackUrl && (
             <a
               href={fallbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
             >
               <span>Open directions on OpenStreetMap</span>
               <ExternalLink className="w-3 h-3" />
@@ -237,7 +237,7 @@ export function RoutePanel({
       )}
 
       {!loading && route && (
-        <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#2f2b24] space-y-3">
+        <div className="p-4 rounded-2xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/16 space-y-3">
           <div className={`grid grid-cols-2 gap-3 ${compact ? '' : 'sm:grid-cols-3'}`}>
             <div>
               <div className="text-[10px] uppercase tracking-wider text-[#292722]/60 dark:text-[#F6F0E5]/60">
@@ -265,7 +265,7 @@ export function RoutePanel({
             </div>
           </div>
 
-          <div className="text-[11px] text-[#292722]/65 dark:text-[#F6F0E5]/65 space-y-1 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#2f2b24]">
+          <div className="text-[11px] text-[#292722]/65 dark:text-[#F6F0E5]/65 space-y-1 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/16">
             <p className="text-amber-800 dark:text-amber-300 font-medium">{route.notice}</p>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span>
@@ -292,7 +292,7 @@ export function RoutePanel({
                 href={route.osmDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
               >
                 <span>Open Directions</span>
                 <ExternalLink className="w-3 h-3" />

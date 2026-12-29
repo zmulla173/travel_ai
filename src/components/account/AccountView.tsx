@@ -418,7 +418,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
   if (!user) {
     return (
       <div className="px-6 lg:px-12 py-20 max-w-3xl mx-auto">
-        <div className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-8 sm:p-12 text-center space-y-5">
+        <div className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-8 sm:p-12 text-center space-y-5">
           <h1 className="font-serif text-4xl font-bold">Your Account</h1>
           <p className="text-sm text-[#292722]/75 dark:text-[#F6F0E5]/75 max-w-md mx-auto leading-relaxed">
             Sign in with Google or email to save your language, currency, travel preferences, and destination bookmarks across devices. You can also continue as a guest.
@@ -434,7 +434,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
             <button
               type="button"
               onClick={() => onOpenAuth('register')}
-              className="px-6 py-2.5 bg-[#F6F0E5] dark:bg-[#171612] text-[#292722] dark:text-[#F6F0E5] font-medium text-sm rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+              className="px-6 py-2.5 bg-[#F6F0E5] dark:bg-[#11100E]/86 text-[#292722] dark:text-[#F3EFE8] font-medium text-sm rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
             >
               Create Account
             </button>
@@ -449,7 +449,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
   return (
     <div className="px-6 lg:px-12 py-14 max-w-5xl mx-auto space-y-10">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#3A352C] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 pb-6">
         <div className="space-y-1">
           <h1 className="font-serif text-4xl font-bold">
             {profile?.displayName || user.displayName || 'Travel Account'}
@@ -469,7 +469,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D]"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -478,7 +478,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
 
       {/* Email verification gate */}
       {!isGuest && !isVerified && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#24221D] border border-[#C5A46D] space-y-3">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#161411] border border-[#C5A46D] space-y-3">
           <h2 className="font-serif text-2xl font-bold">Verify your email to finish setup</h2>
           <p className="text-sm text-[#292722]/80 dark:text-[#F6F0E5]/80 leading-relaxed">
             For account security, database writes for your profile, travel memory, and saved destinations stay locked until your email address is verified.
@@ -499,7 +499,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
               type="button"
               disabled={verifyBusy}
               onClick={handleRefreshVerification}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#F6F0E5] dark:bg-[#171612] text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#F6F0E5] dark:bg-[#11100E]/86 text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh Status</span>
@@ -519,7 +519,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
       {profileError && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-white dark:bg-[#24221D] border border-red-700/30 dark:border-red-400/30 text-sm text-red-900 dark:text-red-200 space-y-2"
+          className="p-4 rounded-xl bg-white dark:bg-[#161411] border border-red-700/30 dark:border-red-400/30 text-sm text-red-900 dark:text-red-200 space-y-2"
         >
           <p>{profileError}</p>
           <button
@@ -534,9 +534,9 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
 
       {/* Admin indicator */}
       {isAdmin && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#292722] dark:text-[#C5A46D] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-[#292722] dark:text-[#D6AD65] shrink-0 mt-0.5" />
             <div className="space-y-1">
               <h2 className="font-semibold text-sm">Verified Admin Access</h2>
               <p className="text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75 leading-relaxed">
@@ -558,7 +558,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
 
       {/* Account Preferences */}
       {profile && (
-        <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 sm:p-8 space-y-6">
+        <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 sm:p-8 space-y-6">
           <div>
             <h2 className="font-serif text-2xl font-bold">Profile & Preferences</h2>
             <p className="text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 mt-1">
@@ -577,7 +577,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 maxLength={LIMITS.displayNameMax}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full max-w-md px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full max-w-md px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
             </div>
 
@@ -593,7 +593,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                   setLanguage(next);
                   setGlobalLanguage(next);
                 }}
-                className="w-full px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               >
                 {LANGUAGE_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -611,7 +611,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 id="pref-curr"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="w-full px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full px-4 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               >
                 {CURRENCY_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -633,14 +633,14 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] disabled:opacity-50 ${
                   memoryEnabled
                     ? 'bg-[#C5A46D] border-[#C5A46D]'
-                    : 'bg-[#F6F0E5] dark:bg-[#171612] border-[#D8C5A5] dark:border-[#3A352C]'
+                    : 'bg-[#F6F0E5] dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/22'
                 }`}
               >
                 <motion.span
                   layout
                   transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                  className={`inline-block h-4 w-4 rounded-full bg-[#171612] dark:bg-[#F6F0E5] shadow-xs ${
-                    memoryEnabled ? 'translate-x-6 dark:bg-[#171612]' : 'translate-x-1'
+                  className={`inline-block h-4 w-4 rounded-full bg-[#171612] dark:bg-[#F3EFE8] shadow-xs ${
+                    memoryEnabled ? 'translate-x-6 dark:bg-[#11100E]/86' : 'translate-x-1'
                   }`}
                 />
               </button>
@@ -690,7 +690,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
       )}
 
       {/* Stage E: Travel Interests & In-App Activity History */}
-      <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div>
             <h2 className="font-serif text-2xl font-bold">Your Travel Interests & History</h2>
@@ -700,7 +700,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
             </p>
           </div>
           {activityBusy && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#8A6D3B] dark:text-[#C5A46D] shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#8A6D3B] dark:text-[#D6AD65] shrink-0">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               Saving...
             </span>
@@ -713,7 +713,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
           disabled={activityBusy}
         />
 
-        <div className="pt-4 border-t border-[#D8C5A5]/50 dark:border-[#3A352C] space-y-4">
+        <div className="pt-4 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/22 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <button
@@ -727,12 +727,12 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] disabled:opacity-50 ${
                   historyEnabled
                     ? 'bg-[#C5A46D] border-[#C5A46D]'
-                    : 'bg-[#F6F0E5] dark:bg-[#171612] border-[#D8C5A5] dark:border-[#3A352C]'
+                    : 'bg-[#F6F0E5] dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/22'
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 rounded-full bg-[#171612] dark:bg-[#F6F0E5] transition-transform ${
-                    historyEnabled ? 'translate-x-6 dark:bg-[#171612]' : 'translate-x-1'
+                  className={`inline-block h-4 w-4 rounded-full bg-[#171612] dark:bg-[#F3EFE8] transition-transform ${
+                    historyEnabled ? 'translate-x-6 dark:bg-[#11100E]/86' : 'translate-x-1'
                   }`}
                 />
               </button>
@@ -753,7 +753,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 type="button"
                 disabled={activityBusy}
                 onClick={handleClearActivityHistory}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold hover:border-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold hover:border-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Reset history</span>
@@ -762,7 +762,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C] space-y-2">
+            <div className="p-4 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 space-y-2">
               <div className="font-semibold">Recently Viewed ({viewedPlaces.length})</div>
               {viewedPlaces.length === 0 ? (
                 <p className="text-[#292722]/60 dark:text-[#F6F0E5]/60">
@@ -773,7 +773,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                   {viewedPlaces.map((slug) => (
                     <span
                       key={slug}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#24221D] border border-[#D8C5A5]/70 dark:border-[#3A352C] capitalize"
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#161411] border border-[#D8C5A5]/70 dark:border-[#D6AD65]/22 capitalize"
                     >
                       {slug.replace(/-/g, ' ')}
                     </span>
@@ -782,7 +782,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
               )}
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#171612] border border-[#D8C5A5]/60 dark:border-[#3A352C] space-y-2">
+            <div className="p-4 rounded-xl bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 border border-[#D8C5A5]/60 dark:border-[#D6AD65]/22 space-y-2">
               <div className="font-semibold">Marked as Visited ({visitedPlaces.length})</div>
               <p className="text-[11px] text-[#292722]/60 dark:text-[#F6F0E5]/60">
                 Visited places are excluded from &ldquo;Recommended For You&rdquo; so you discover new ones.
@@ -799,7 +799,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                       type="button"
                       onClick={() => handleRemoveVisited(slug)}
                       title="Remove from visited"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#24221D] border border-[#D8C5A5]/70 dark:border-[#3A352C] hover:border-red-400 capitalize"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#161411] border border-[#D8C5A5]/70 dark:border-[#D6AD65]/22 hover:border-red-400 capitalize"
                     >
                       <span>{slug.replace(/-/g, ' ')}</span>
                       <span aria-hidden="true" className="text-[#292722]/50 dark:text-[#F6F0E5]/50">×</span>
@@ -820,7 +820,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
 
       {/* Guest notice for registered-only features */}
       {isGuest && (
-        <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-serif text-2xl font-bold">You are browsing as a Guest</h2>
             <p className="text-sm text-[#292722]/75 dark:text-[#F6F0E5]/75">
@@ -830,7 +830,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
           <button
             type="button"
             onClick={() => onOpenAuth('register')}
-            className="px-5 py-2.5 bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+            className="px-5 py-2.5 bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
           >
             Create Account
           </button>
@@ -843,14 +843,14 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
           {dataError && (
             <div
               role="alert"
-              className="p-4 rounded-xl bg-white dark:bg-[#24221D] border border-red-700/30 dark:border-red-400/30 text-xs text-red-900 dark:text-red-200"
+              className="p-4 rounded-xl bg-white dark:bg-[#161411] border border-red-700/30 dark:border-red-400/30 text-xs text-red-900 dark:text-red-200"
             >
               {dataError}
             </div>
           )}
 
           {/* Travel Memory */}
-          <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 sm:p-8 space-y-6">
+          <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <h2 className="font-serif text-2xl font-bold">Travel Memory</h2>
               <p className="text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 mt-1">
@@ -863,7 +863,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 aria-label="Preference category"
                 value={memCategory}
                 onChange={(e) => setMemCategory(e.target.value as MemoryCategory)}
-                className="sm:col-span-3 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="sm:col-span-3 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               >
                 {MEMORY_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -877,7 +877,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 maxLength={LIMITS.memoryKeyMax}
                 value={memKey}
                 onChange={(e) => setMemKey(e.target.value)}
-                className="sm:col-span-3 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="sm:col-span-3 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
               <input
                 type="text"
@@ -885,12 +885,12 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                 maxLength={LIMITS.memoryValueMax}
                 value={memValue}
                 onChange={(e) => setMemValue(e.target.value)}
-                className="sm:col-span-4 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="sm:col-span-4 px-3 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
               <button
                 type="submit"
                 disabled={memBusy}
-                className="sm:col-span-2 px-4 py-2.5 bg-[#292722] dark:bg-[#F6F0E5] text-[#F6F0E5] dark:text-[#171612] text-xs font-semibold rounded-lg hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="sm:col-span-2 px-4 py-2.5 bg-[#292722] dark:bg-[#F3EFE8] text-[#F6F0E5] dark:text-[#080807] text-xs font-semibold rounded-lg hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {memBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                 <span>Add</span>
@@ -935,15 +935,15 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
 
           {/* Saved Destinations & Notifications */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+            <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-[#9A6D2E] dark:text-[#C5A46D]" />
+                <Heart className="w-4 h-4 text-[#9A6D2E] dark:text-[#D6AD65]" />
                 <h2 className="font-serif text-2xl font-bold">{t.account.savedDestinations}</h2>
               </div>
               {dataLoading ? (
                 <div className="space-y-2.5">
-                  <div className="h-10 w-full rounded-xl bg-[#F4F3EF] dark:bg-[#1C1C20] taverse-skeleton-shimmer" />
-                  <div className="h-10 w-4/5 rounded-xl bg-[#F4F3EF] dark:bg-[#1C1C20] taverse-skeleton-shimmer" />
+                  <div className="h-10 w-full rounded-xl bg-[#F4F3EF] dark:bg-[#11100E]/86 taverse-skeleton-shimmer" />
+                  <div className="h-10 w-4/5 rounded-xl bg-[#F4F3EF] dark:bg-[#11100E]/86 taverse-skeleton-shimmer" />
                 </div>
               ) : favorites.length === 0 ? (
                 <p className="text-sm text-[#292722]/65 dark:text-[#F6F0E5]/65">
@@ -971,17 +971,17 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
               )}
             </section>
 
-            <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+            <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#292722] dark:text-[#C5A46D]" />
+                  <Bell className="w-4 h-4 text-[#292722] dark:text-[#D6AD65]" />
                   <h2 className="font-serif text-2xl font-bold">Notifications</h2>
                 </div>
                 {notifications.some((n) => !n.read) && (
                   <button
                     type="button"
                     onClick={() => void handleMarkAllRead()}
-                    className="text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline"
+                    className="text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline"
                   >
                     Mark all read
                   </button>
@@ -998,7 +998,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                   {notifications.map((notif) => (
                     <li key={notif.id} className="py-3 flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#C5A46D]">
+                        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#8A6D3B] dark:text-[#D6AD65]">
                           <span>{notif.type}</span>
                           {notif.read && (
                             <span className="normal-case tracking-normal text-[#292722]/50 dark:text-[#F6F0E5]/50">
@@ -1017,7 +1017,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                             type="button"
                             onClick={() => void handleMarkRead(notif.id)}
                             aria-label={`Mark ${notif.title} as read`}
-                            className="p-2 rounded-lg text-[#292722]/65 dark:text-[#F6F0E5]/65 hover:text-[#292722] dark:hover:text-[#C5A46D]"
+                            className="p-2 rounded-lg text-[#292722]/65 dark:text-[#F6F0E5]/65 hover:text-[#292722] dark:hover:text-[#F6D18A]"
                           >
                             <Check className="w-4 h-4" />
                           </button>
@@ -1043,7 +1043,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
       )}
 
       {/* Account Deletion */}
-      <section className="bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 sm:p-8 space-y-4">
+      <section className="bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 sm:p-8 space-y-4">
         <h2 className="font-serif text-2xl font-bold">Delete Account & Data</h2>
         <p className="text-xs text-[#292722]/75 dark:text-[#F6F0E5]/75 leading-relaxed max-w-xl">
           Permanently removes your profile, saved chats, saved itineraries, share links, groups, travel memory, destination bookmarks, travel notes, checklists, notifications, and login account. This cannot be undone.
@@ -1077,7 +1077,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
                   placeholder="Current password"
-                  className="w-full px-3 py-2 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
                 />
               </div>
             )}
@@ -1103,7 +1103,7 @@ export function AccountView({ onOpenAuth, onOpenAdmin }: AccountViewProps) {
                   setDeletePassword('');
                   setDeleteError(null);
                 }}
-                className="px-4 py-2 text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#3A352C]"
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-[#D8C5A5] dark:border-[#D6AD65]/22"
               >
                 Cancel
               </button>

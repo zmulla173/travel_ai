@@ -12,6 +12,7 @@ interface DestinationImageProps {
   className?: string;
   containerClassName?: string;
   loading?: 'lazy' | 'eager';
+  sizes?: string;
   placeholderTitle?: string;
   placeholderSubtitle?: string;
   useDefaultFallback?: boolean;
@@ -31,6 +32,7 @@ export function DestinationImage({
   className = 'w-full h-full object-cover',
   containerClassName = 'relative w-full h-full overflow-hidden',
   loading = 'lazy',
+  sizes,
   placeholderTitle,
   placeholderSubtitle = 'Photo coming soon',
   useDefaultFallback = true,
@@ -76,11 +78,11 @@ export function DestinationImage({
   if (!activeUrl) {
     return (
       <div
-        className={`${containerClassName} bg-gradient-to-br from-[#EFE6D5] via-[#E7D8BE] to-[#DFCCA8] dark:from-[#2C2820] dark:via-[#1F1D18] dark:to-[#171612] flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#C5A46D] px-4 text-center`}
+        className={`${containerClassName} bg-gradient-to-br from-[#EFE6D5] via-[#E7D8BE] to-[#DFCCA8] dark:from-[#2C2820] dark:via-[#1F1D18] dark:to-[#171612] flex flex-col items-center justify-center gap-2 text-[#8A6D3B] dark:text-[#D6AD65] px-4 text-center`}
       >
         <Compass className="w-7 h-7 opacity-75" />
         {placeholderTitle && (
-          <span className="font-serif text-base font-semibold text-[#292722] dark:text-[#F6F0E5] line-clamp-1">
+          <span className="font-serif text-base font-semibold text-[#292722] dark:text-[#F3EFE8] line-clamp-1">
             {placeholderTitle}
           </span>
         )}
@@ -96,13 +98,14 @@ export function DestinationImage({
       {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[#EFE6D5] dark:bg-[#232329] taverse-skeleton-shimmer"
+          className="absolute inset-0 bg-[#EFE6D5] dark:bg-[#161411] taverse-skeleton-shimmer"
         />
       )}
       <img
         src={activeUrl}
         alt={alt}
         loading={loading}
+        sizes={sizes}
         decoding="async"
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}

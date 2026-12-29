@@ -111,7 +111,7 @@ export function AdminNotificationsView() {
   if (!allowed) {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center space-y-5">
-        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#24221D] text-[#8A6D3B] dark:text-[#C5A46D] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#D8C5A5]/30 dark:bg-[#161411] text-[#8A6D3B] dark:text-[#D6AD65] flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
         <h1 className="font-serif text-3xl font-bold">Admin Access Required</h1>
@@ -188,7 +188,7 @@ export function AdminNotificationsView() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#3A352C] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D8C5A5] dark:border-[#D6AD65]/22 pb-6">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#C5A46D]">
             <Bell className="w-4 h-4" />
@@ -204,7 +204,7 @@ export function AdminNotificationsView() {
           type="button"
           onClick={() => void refreshUsers()}
           disabled={loadingUsers}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D] disabled:opacity-60 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D] disabled:opacity-60 self-start sm:self-auto"
         >
           {loadingUsers ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Users className="w-3.5 h-3.5" />}
           <span>Refresh Users ({users.length})</span>
@@ -212,14 +212,14 @@ export function AdminNotificationsView() {
       </div>
 
       {loadError && (
-        <div role="alert" className="p-4 rounded-xl bg-white dark:bg-[#24221D] border border-red-700/30 text-xs text-red-900 dark:text-red-200">
+        <div role="alert" className="p-4 rounded-xl bg-white dark:bg-[#161411] border border-red-700/30 text-xs text-red-900 dark:text-red-200">
           {loadError}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Compose Advisory */}
-        <section className="lg:col-span-7 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-5">
+        <section className="lg:col-span-7 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="font-serif text-2xl font-bold">Send In-App Notification</h2>
             <div className="flex flex-wrap gap-1.5">
@@ -228,7 +228,7 @@ export function AdminNotificationsView() {
                   key={tpl.label}
                   type="button"
                   onClick={() => applyTemplate(tpl)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] hover:border-[#C5A46D]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 hover:border-[#C5A46D]"
                 >
                   <Sparkles className="w-3 h-3 text-[#C5A46D]" />
                   <span>{tpl.label}</span>
@@ -247,8 +247,8 @@ export function AdminNotificationsView() {
                     onClick={() => setAudienceMode('single')}
                     className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-colors ${
                       audienceMode === 'single'
-                        ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#C5A46D] dark:text-[#171612] dark:border-[#C5A46D]'
-                        : 'bg-[#F6F0E5]/70 dark:bg-[#171612] border-[#D8C5A5] dark:border-[#3A352C]'
+                        ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#D6AD65] dark:text-[#080807] dark:border-[#D6AD65]'
+                        : 'bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/22'
                     }`}
                   >
                     Single User
@@ -258,8 +258,8 @@ export function AdminNotificationsView() {
                     onClick={() => setAudienceMode('all')}
                     className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-colors ${
                       audienceMode === 'all'
-                        ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#C5A46D] dark:text-[#171612] dark:border-[#C5A46D]'
-                        : 'bg-[#F6F0E5]/70 dark:bg-[#171612] border-[#D8C5A5] dark:border-[#3A352C]'
+                        ? 'bg-[#292722] text-[#F6F0E5] border-[#292722] dark:bg-[#D6AD65] dark:text-[#080807] dark:border-[#D6AD65]'
+                        : 'bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border-[#D8C5A5] dark:border-[#D6AD65]/22'
                     }`}
                   >
                     All Verified ({users.length})
@@ -275,7 +275,7 @@ export function AdminNotificationsView() {
                   id="admin-notif-type"
                   value={notifType}
                   onChange={(e) => setNotifType(e.target.value as NotificationType)}
-                  className="w-full px-3.5 py-2 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full px-3.5 py-2 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 >
                   <option value="advisory">Advisory (Safety / Travel update)</option>
                   <option value="trip">Trip Reminder</option>
@@ -293,7 +293,7 @@ export function AdminNotificationsView() {
                   id="admin-notif-recipient"
                   value={targetUid}
                   onChange={(e) => setTargetUid(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
                 >
                   {users.length === 0 ? (
                     <option value="">No verified registered users found</option>
@@ -324,7 +324,7 @@ export function AdminNotificationsView() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Check monsoon updates before road trips"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
             </div>
 
@@ -344,7 +344,7 @@ export function AdminNotificationsView() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write a clear, helpful message. Never include fake prices or live guarantee claims."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F6F0E5]/70 dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-sm focus:outline-none focus:ring-2 focus:ring-[#C5A46D]"
               />
             </div>
 
@@ -375,7 +375,7 @@ export function AdminNotificationsView() {
         </section>
 
         {/* Inspect Selected User's Alerts */}
-        <section className="lg:col-span-5 bg-white dark:bg-[#24221D] border border-[#D8C5A5] dark:border-[#3A352C] rounded-2xl p-6 space-y-4">
+        <section className="lg:col-span-5 bg-white dark:bg-[#161411] border border-[#D8C5A5] dark:border-[#D6AD65]/22 rounded-2xl p-6 space-y-4">
           <div>
             <h2 className="font-serif text-2xl font-bold">Recipient Inbox</h2>
             <p className="text-xs text-[#292722]/70 dark:text-[#F6F0E5]/70 mt-0.5">
@@ -407,7 +407,7 @@ export function AdminNotificationsView() {
                 return (
                   <li key={item.id} className="py-3 flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2 text-[11px] text-[#8A6D3B] dark:text-[#C5A46D]">
+                      <div className="flex items-center gap-2 text-[11px] text-[#8A6D3B] dark:text-[#D6AD65]">
                         <span className="uppercase font-semibold">{item.type}</span>
                         <span>·</span>
                         <span>{item.read ? 'Read' : 'Unread'}</span>

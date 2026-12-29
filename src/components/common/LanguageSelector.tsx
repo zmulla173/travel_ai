@@ -58,11 +58,11 @@ export function LanguageSelector({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${t.common.language}: ${activeOption.nativeLabel}`}
-        className={`min-h-[40px] rounded-lg border border-[#18181B]/10 dark:border-white/10 bg-[#FCFCFA] dark:bg-[#1C1C20] hover:border-[#9A6D2E]/60 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
+        className={`min-h-[40px] rounded-lg border border-[#18181B]/10 dark:border-[#D6AD65]/18 bg-[#FCFCFA] dark:bg-[#11100E]/86 hover:border-[#9A6D2E]/60 text-xs font-medium text-[#18181B] dark:text-[#F3EFE8] inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6D2E] ${
           compact ? 'px-2.5 h-10' : 'px-3 h-10'
         }`}
       >
-        <Globe className="w-3.5 h-3.5 text-[#9A6D2E] dark:text-[#C5A46D] shrink-0" />
+        <Globe className="w-3.5 h-3.5 text-[#9A6D2E] dark:text-[#D6AD65] shrink-0" />
         <span className="truncate max-w-[92px]">{activeOption.nativeLabel}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-[#71717A] shrink-0 transition-transform duration-200 ${
@@ -83,12 +83,12 @@ export function LanguageSelector({
             transition={{ duration: 0.16, ease: EASE_LUXURY }}
             className={`hidden sm:block absolute ${
               placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-            } w-56 rounded-2xl bg-white dark:bg-[#1C1C20] border border-[#18181B]/10 dark:border-white/10 shadow-xl py-1.5 z-50 ${
+            } w-56 rounded-2xl bg-white dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-xl py-1.5 z-50 ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
           >
-            <div className="px-3.5 py-2 border-b border-[#18181B]/8 dark:border-white/8">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6D2E] dark:text-[#C5A46D]">
+            <div className="px-3.5 py-2 border-b border-[#18181B]/8 dark:border-[#D6AD65]/14">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6D2E] dark:text-[#D6AD65]">
                 {t.common.chooseLanguage}
               </div>
             </div>
@@ -104,12 +104,12 @@ export function LanguageSelector({
                     onClick={() => handleSelect(opt.code)}
                     className={`w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:bg-[#F4F3EF] dark:focus-visible:bg-[#232329] ${
                       selected
-                        ? 'bg-[#F4F3EF] dark:bg-[#232329] text-[#18181B] dark:text-[#F4F4F5] font-semibold'
-                        : 'text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F4F3EF]/70 dark:hover:bg-[#232329]/70 hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                        ? 'bg-[#F4F3EF] dark:bg-[#161411] text-[#18181B] dark:text-[#F3EFE8] font-semibold'
+                        : 'text-[#52525B] dark:text-[#A6A19A] hover:bg-[#F4F3EF]/70 dark:hover:bg-[#232329]/70 hover:text-[#18181B] dark:hover:text-[#F3EFE8]'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <span className="text-sm leading-none text-[#18181B] dark:text-[#F4F4F5]">
+                      <span className="text-sm leading-none text-[#18181B] dark:text-[#F3EFE8]">
                         {opt.nativeLabel}
                       </span>
                       {opt.label !== opt.nativeLabel && (
@@ -119,7 +119,7 @@ export function LanguageSelector({
                       )}
                     </span>
                     {selected && (
-                      <Check className="w-3.5 h-3.5 text-[#9A6D2E] dark:text-[#C5A46D] shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[#9A6D2E] dark:text-[#D6AD65] shrink-0" />
                     )}
                   </button>
                 );
@@ -150,15 +150,15 @@ export function LanguageSelector({
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ duration: 0.24, ease: EASE_LUXURY }}
-              className="relative z-10 w-full rounded-t-3xl bg-white dark:bg-[#1C1C20] border-t border-[#18181B]/10 dark:border-white/10 shadow-2xl pb-6 pt-2 px-4 max-h-[82vh] overflow-y-auto"
+              className="relative z-10 w-full rounded-t-3xl bg-white dark:bg-[#11100E]/86 border-t border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-2xl pb-6 pt-2 px-4 max-h-[82vh] overflow-y-auto"
             >
               <div
                 aria-hidden="true"
                 className="w-10 h-1.5 rounded-full bg-[#18181B]/15 dark:bg-white/20 mx-auto my-2"
               />
-              <div className="flex items-center justify-between gap-3 py-2 px-1 border-b border-[#18181B]/8 dark:border-white/8">
+              <div className="flex items-center justify-between gap-3 py-2 px-1 border-b border-[#18181B]/8 dark:border-[#D6AD65]/14">
                 <div>
-                  <h2 className="text-base font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                  <h2 className="text-base font-semibold text-[#18181B] dark:text-[#F3EFE8]">
                     {t.common.chooseLanguage}
                   </h2>
                   <p className="text-[11px] text-[#71717A] mt-0.5">{t.common.languageSyncNote}</p>
@@ -167,7 +167,7 @@ export function LanguageSelector({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={t.common.close}
-                  className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F4F3EF] dark:hover:bg-[#232329]"
+                  className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-[#52525B] dark:text-[#A6A19A] hover:bg-[#F4F3EF] dark:hover:bg-[#1D1A15]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -185,12 +185,12 @@ export function LanguageSelector({
                       onClick={() => handleSelect(opt.code)}
                       className={`w-full min-h-[48px] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left transition-colors ${
                         selected
-                          ? 'bg-[#F4F3EF] dark:bg-[#232329] border border-[#C5A46D]/60 text-[#18181B] dark:text-[#F4F4F5] font-semibold'
-                          : 'border border-transparent text-[#52525B] dark:text-[#A1A1AA] active:bg-[#F4F3EF]/80 dark:active:bg-[#232329]/80'
+                          ? 'bg-[#F4F3EF] dark:bg-[#161411] border border-[#C5A46D]/60 text-[#18181B] dark:text-[#F3EFE8] font-semibold'
+                          : 'border border-transparent text-[#52525B] dark:text-[#A6A19A] active:bg-[#F4F3EF]/80 dark:active:bg-[#232329]/80'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-base text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="text-base text-[#18181B] dark:text-[#F3EFE8]">
                           {opt.nativeLabel}
                         </span>
                         {opt.label !== opt.nativeLabel && (
@@ -198,7 +198,7 @@ export function LanguageSelector({
                         )}
                       </div>
                       {selected && (
-                        <Check className="w-4 h-4 text-[#9A6D2E] dark:text-[#C5A46D] shrink-0" />
+                        <Check className="w-4 h-4 text-[#9A6D2E] dark:text-[#D6AD65] shrink-0" />
                       )}
                     </button>
                   );

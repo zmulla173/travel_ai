@@ -21,8 +21,27 @@ import {
   ExpenseSplitType,
   GroupExpense,
   GroupMember,
+  GroupSettlement,
+  SettlementStatus,
   TripGroup,
 } from '../../types/group';
+import { buildSettlementId } from '../../lib/expenses';
+
+function isPermissionDeniedError(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null) {
+    const code = (error as { code?: unknown }).code;
+    if (code === 'permission-denied') return true;
+    const message = (error as { message?: unknown }).message;
+    if (
+      typeof message === 'string' &&
+      (message.includes('permission-denied') ||
+        message.includes('Missing or insufficient permissions'))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function cleanMembers(members: GroupMember[]): GroupMember[] {
   return members
@@ -125,10 +144,24 @@ export async function deleteTripGroup(groupId: string): Promise<void> {
   if (!isValidId(groupId)) throw new Error('Invalid group ID.');
   const path = `groups/${groupId}`;
   try {
-    const expSnap = await getDocs(query(collection(db, 'groups', groupId, 'expenses'), limit(100)));
-    if (!expSnap.empty) {
+    const expSnap = await getDocs(
+      query(collection(db, 'groups', groupId, 'expenses'), limit(100)),
+    );
+    let setDocs: typeof expSnap.docs = [];
+    try {
+      const setSnap = await getDocs(
+        query(collection(db, 'groups', groupId, 'settlements'), limit(100)),
+      );
+      setDocs = setSnap.docs;
+    } catch (setErr) {
+      // If live Firestore rules haven't published the settlements rule yet,
+      // no settlement documents can exist for this group — continue deleting safely.
+      if (!isPermissionDeniedError(setErr)) throw setErr;
+    }
+    if (!expSnap.empty || setDocs.length > 0) {
       const batch = writeBatch(db);
       expSnap.docs.forEach((d) => batch.delete(d.ref));
+      setDocs.forEach((d) => batch.delete(d.ref));
       await batch.commit();
     }
     await deleteDoc(doc(db, 'groups', groupId));
@@ -208,6 +241,110 @@ export async function deleteGroupExpense(groupId: string, expenseId: string): Pr
   const path = `groups/${groupId}/expenses/${expenseId}`;
   try {
     await deleteDoc(doc(db, 'groups', groupId, 'expenses', expenseId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function listGroupSettlements(groupId: string): Promise<GroupSettlement[]> {
+  if (!isValidId(groupId)) throw new Error('Invalid group ID.');
+  const path = `groups/${groupId}/settlements`;
+  try {
+    const q = query(collection(db, 'groups', groupId, 'settlements'), limit(100));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ ...(d.data() as GroupSettlement), id: d.id }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function listGroupSettlementsSafe(
+  groupId: string,
+): Promise<{ settlements: GroupSettlement[]; rulesPending: boolean }> {
+  if (!isValidId(groupId)) throw new Error('Invalid group ID.');
+  const path = `groups/${groupId}/settlements`;
+  try {
+    const q = query(collection(db, 'groups', groupId, 'settlements'), limit(100));
+    const snap = await getDocs(q);
+    return {
+      settlements: snap.docs.map((d) => ({ ...(d.data() as GroupSettlement), id: d.id })),
+      rulesPending: false,
+    };
+  } catch (error) {
+    if (isPermissionDeniedError(error)) {
+      return { settlements: [], rulesPending: true };
+    }
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function upsertGroupSettlement(
+  ownerId: string,
+  groupId: string,
+  input: {
+    fromMemberId: string;
+    toMemberId: string;
+    amount: number;
+    status: SettlementStatus;
+    note?: string;
+    settledAt?: string;
+  },
+): Promise<GroupSettlement> {
+  if (!isValidId(ownerId) || !isValidId(groupId)) throw new Error('Invalid ID.');
+  if (!isValidId(input.fromMemberId) || !isValidId(input.toMemberId)) {
+    throw new Error('Invalid member ID.');
+  }
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error('Settlement amount must be greater than zero.');
+  }
+
+  const id = buildSettlementId(input.fromMemberId, input.toMemberId);
+  const path = `groups/${groupId}/settlements/${id}`;
+  const roundedAmount = Math.round(input.amount * 100) / 100;
+  const note = sanitizeText(input.note || '', 240);
+  const settledAt =
+    input.status === 'paid'
+      ? sanitizeText(input.settledAt || new Date().toISOString(), 64)
+      : '';
+
+  try {
+    const ref = doc(db, 'groups', groupId, 'settlements', id);
+    const existing = await getDoc(ref);
+    if (existing.exists()) {
+      await updateDoc(ref, {
+        amount: roundedAmount,
+        status: input.status,
+        note,
+        settledAt,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        id,
+        groupId,
+        ownerId,
+        fromMemberId: input.fromMemberId,
+        toMemberId: input.toMemberId,
+        amount: roundedAmount,
+        status: input.status,
+        note,
+        settledAt,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    const updated = await getDoc(ref);
+    return { ...(updated.data() as GroupSettlement), id: updated.id };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteGroupSettlement(groupId: string, settlementId: string): Promise<void> {
+  if (!isValidId(groupId) || !isValidId(settlementId)) throw new Error('Invalid ID.');
+  const path = `groups/${groupId}/settlements/${settlementId}`;
+  try {
+    await deleteDoc(doc(db, 'groups', groupId, 'settlements', settlementId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

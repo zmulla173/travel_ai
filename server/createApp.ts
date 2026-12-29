@@ -22,6 +22,16 @@ import {
 import { retrieveGroundedContext } from './providers/rag/groundedRetriever.ts';
 import { buildGreetingReply, detectPureGreeting } from './providers/rag/greetings.ts';
 import {
+  KB_MISSING_REFUSAL,
+  OFF_TOPIC_REFUSAL,
+  evaluateAssistantRequest,
+  findRecentApprovedPlaceContext,
+  normalizeAssistantInput,
+  sanitizeConversationHistory,
+  validateModelResponse,
+} from './providers/rag/assistantPolicy.ts';
+import { composeDirectKbAnswer } from './providers/rag/directKbComposer.ts';
+import {
   deletePineconeVectorsById,
   describePineconeIndexStats,
   getPineconeConfigState,
@@ -41,6 +51,7 @@ import {
   type PhotoSearchMode,
 } from './providers/photos/photoSearchProvider.ts';
 import { getVibeQuizPhotos } from './providers/photos/vibePhotosProvider.ts';
+import { getKarnatakaDestinationPhotos } from './providers/photos/karnatakaDestinationPhotos.ts';
 import {
   getCountryDiscoveryProfile,
   listCountries,
@@ -78,8 +89,6 @@ const ALLOWED_CATEGORIES = new Set([
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_HISTORY_ITEMS = 16;
 const MAX_HISTORY_CONTENT_LENGTH = 4000;
-const MAX_MEMORY_NOTES = 12;
-const MAX_MEMORY_NOTE_LENGTH = 360;
 const MAX_DAYS = 14;
 const MAX_ACTIVITIES_PER_DAY = 12;
 
@@ -263,14 +272,6 @@ function sanitizeHistory(raw: unknown): ProviderChatMessage[] {
   return items;
 }
 
-function sanitizeMemoryNotes(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
-    .slice(0, MAX_MEMORY_NOTES)
-    .map((item) => item.trim().slice(0, MAX_MEMORY_NOTE_LENGTH));
-}
-
 function getFriendlyGeminiError(error: unknown): { status: number; message: string } {
   const raw = error instanceof Error ? error.message : String(error);
   const lower = raw.toLowerCase();
@@ -279,14 +280,14 @@ function getFriendlyGeminiError(error: unknown): { status: number; message: stri
     return {
       status: 503,
       message:
-        'The AI service is not configured yet. Please ask the site owner to verify GEMINI_API_KEY in server environment variables.',
+        'GEMINI_API_KEY is not set on the server yet. Add it in Settings > Secrets, then retry.',
     };
   }
   if (lower.includes('api_key_invalid') || lower.includes('permission_denied') || lower.includes('403')) {
     return {
       status: 502,
       message:
-        'The AI provider rejected the server API key. Please verify GEMINI_API_KEY in server environment variables.',
+        'The AI provider rejected the server API key. Please check GEMINI_API_KEY in Settings > Secrets.',
     };
   }
   if (lower.includes('resource_exhausted') || lower.includes('429') || lower.includes('quota')) {
@@ -669,6 +670,31 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
     }
   });
 
+  app.get(
+    '/api/explore/destination-photos',
+    enforcePublicIpRateLimit,
+    async (_req: Request, res: Response) => {
+      try {
+        const result = await getKarnatakaDestinationPhotos();
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.json(result);
+      } catch (error) {
+        const safeMsg = scrubServerLog(error);
+        console.error('Karnataka destination photos lookup error:', safeMsg);
+        recordMonitoringError({
+          source: 'server',
+          route: '/api/explore/destination-photos',
+          name: error instanceof Error ? error.name : 'DestinationPhotosError',
+          message: safeMsg || 'Destination photos lookup failed',
+        });
+        res.status(502).json({
+          error: 'Unable to load destination photos right now.',
+          photos: {},
+        });
+      }
+    },
+  );
+
   app.get('/api/discover/countries', enforcePublicIpRateLimit, async (req: Request, res: Response) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
     const continent =
@@ -845,7 +871,11 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
     res.json({
       ai: {
         model: provider.modelName,
-        keyConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0),
+        keyConfigured: Boolean(
+          process.env.GEMINI_API_KEY &&
+            process.env.GEMINI_API_KEY.trim().length > 0 &&
+            process.env.GEMINI_API_KEY.trim() !== 'MY_GEMINI_API_KEY',
+        ),
         globalUsed: usage.globalUsed,
         globalLimit: usage.globalLimit,
         resetsAt: usage.resetsAt,
@@ -1128,16 +1158,17 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
     const guestSessionId =
       typeof body.guestSessionId === 'string' ? body.guestSessionId : undefined;
     const history = sanitizeHistory(body.history);
-    const memoryNotes = sanitizeMemoryNotes(body.memoryNotes);
 
     const caller = await resolveCallerIdentity(req, guestSessionId);
-    const provider = getAIProvider();
 
-    // Pure greeting/thanks fast path: respond warmly without needing a KB/Pinecone match
-    const pureGreeting = detectPureGreeting(rawMessage);
-    if (pureGreeting) {
+    const normalizedMessage = normalizeAssistantInput(rawMessage);
+    if (!normalizedMessage) {
+      res.status(400).json({ error: 'Please enter a message before sending.' });
+      return;
+    }
+
+    const sendImmediateSseReply = (reply: string, retrievalMode: string) => {
       const snapshot = getUsageSnapshot(caller.key, caller.tier);
-      const reply = buildGreetingReply(pureGreeting, language);
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
       res.setHeader('Connection', 'keep-alive');
@@ -1145,9 +1176,9 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
       res.flushHeaders?.();
       writeSseEvent(res, 'meta', {
         usage: snapshot,
-        model: provider.modelName,
+        model: 'kb-direct',
         tier: caller.tier,
-        retrievalMode: 'greeting_fastpath',
+        retrievalMode,
       });
       writeSseEvent(res, 'delta', { text: reply });
       writeSseEvent(res, 'done', {
@@ -1155,6 +1186,30 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
         usage: snapshot,
       });
       res.end();
+    };
+
+    // Pure greeting/thanks fast path: respond warmly without needing a KB/Pinecone match
+    const pureGreeting = detectPureGreeting(normalizedMessage);
+    if (pureGreeting) {
+      sendImmediateSseReply(buildGreetingReply(pureGreeting, language), 'greeting_fastpath');
+      return;
+    }
+
+    // Load approved KB summary + sanitize prior conversation turns BEFORE policy gate
+    const approvedSummary = await getApprovedKnowledgeSummary().catch(() => ({
+      places: [],
+      faqQuestions: [],
+    }));
+    const safeHistory = sanitizeConversationHistory(history);
+
+    // Backend Enforcement Layer 1 & 2: Prompt-injection defense + strict domain gating
+    const policy = evaluateAssistantRequest(
+      normalizedMessage,
+      approvedSummary.places,
+      safeHistory,
+    );
+    if (policy.decision === 'prompt_injection' || policy.decision === 'off_topic') {
+      sendImmediateSseReply(OFF_TOPIC_REFUSAL, `policy_blocked_${policy.decision}`);
       return;
     }
 
@@ -1167,12 +1222,67 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
       return;
     }
 
-    const abortController = new AbortController();
-    res.on('close', () => {
-      if (!res.writableEnded) {
-        abortController.abort();
+    // Backend Enforcement Layer 3: Strict approved-KB retrieval (zero drafts, zero general AI fallback)
+    let grounded = await retrieveGroundedContext(policy.normalizedQuery, language, 5).catch(
+      () => ({
+        chunks: [],
+        retrievalMode: 'firestore_fallback' as const,
+        notice: undefined,
+      }),
+    );
+
+    // For short contextual follow-ups (e.g. "what about food there?"), retry anchored ONLY
+    // to an approved place name from prior safe user history.
+    const isDeicticFollowUp =
+      policy.reason === 'travel_follow_up' ||
+      /\b(there|it|that place|this place)\b/i.test(policy.normalizedQuery);
+    if (grounded.chunks.length === 0 && isDeicticFollowUp) {
+      const recentPlace = findRecentApprovedPlaceContext(safeHistory, approvedSummary.places);
+      if (recentPlace) {
+        const cleanedFollowUp = policy.normalizedQuery.replace(/\b(there|it|that place|this place)\b/gi, ' ').trim();
+        grounded = await retrieveGroundedContext(
+          `${recentPlace} ${cleanedFollowUp}`,
+          language,
+          5,
+        ).catch(() => ({
+          chunks: [],
+          retrievalMode: 'firestore_fallback' as const,
+          notice: undefined,
+        }));
       }
+    }
+
+    const retrievedChunks = grounded.chunks;
+    const hasCoveredPlacesIndex =
+      policy.isCoveredPlacesQuery && approvedSummary.places.length > 0;
+
+    // HARD KB GATE: If NO approved KB passage matches (and it isn't a covered-places query with live approved places),
+    // return exact KB_MISSING_REFUSAL immediately.
+    if (retrievedChunks.length === 0 && !hasCoveredPlacesIndex) {
+      refundMessageQuota(caller.key);
+      sendImmediateSseReply(KB_MISSING_REFUSAL, 'kb_missing_refusal');
+      return;
+    }
+
+    // Compose answer strictly from approved Pinecone / Firestore excerpts — NEVER calls Gemini for chat answers.
+    const composed = composeDirectKbAnswer({
+      query: policy.normalizedQuery,
+      chunks: retrievedChunks,
+      approvedPlaces: approvedSummary.places,
+      isEmergency: policy.isEmergency,
+      isCoveredPlacesQuery: policy.isCoveredPlacesQuery,
     });
+
+    if (!composed) {
+      refundMessageQuota(caller.key);
+      sendImmediateSseReply(KB_MISSING_REFUSAL, 'kb_missing_refusal');
+      return;
+    }
+
+    const validated = validateModelResponse(composed.text);
+    const usedCitations = validated.isRefusal
+      ? []
+      : composed.usedChunks.map(({ text: _text, score: _score, docKind: _docKind, ...meta }) => meta);
 
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -1180,98 +1290,21 @@ export function createApp(options?: { withErrorHandler?: boolean }): express.Exp
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
 
-    // Stage C: Search Pinecone -> hydrate ONLY approved Firestore entries -> pass to Gemini
-    const [grounded, approvedSummary] = await Promise.all([
-      retrieveGroundedContext(rawMessage, language, 5).catch(() => ({
-        chunks: [],
-        retrievalMode: 'firestore_fallback' as const,
-        notice: undefined,
-      })),
-      getApprovedKnowledgeSummary().catch(() => ({ places: [], faqQuestions: [] })),
-    ]);
-    const retrievedChunks = grounded.chunks;
-    const publicCitations = retrievedChunks.map(({ text: _text, score: _score, ...meta }) => meta);
-
     writeSseEvent(res, 'meta', {
       usage: quota.snapshot,
-      model: provider.modelName,
+      model: grounded.retrievalMode === 'pinecone' ? 'pinecone-kb-direct' : 'firestore-kb-direct',
       tier: caller.tier,
       retrievalMode: grounded.retrievalMode,
     });
-    if (publicCitations.length > 0) {
-      writeSseEvent(res, 'citations', { citations: publicCitations });
+    if (usedCitations.length > 0) {
+      writeSseEvent(res, 'citations', { citations: usedCitations });
     }
-
-    try {
-      await provider.streamTravelChat(
-        {
-          message: rawMessage,
-          history,
-          language,
-          currency,
-          // Only attach saved memory context for verified registered callers
-          memoryNotes: caller.tier === 'registered' ? memoryNotes : [],
-          suggestedQuestions: approvedSummary.faqQuestions.slice(0, 5),
-          coveredPlaces: approvedSummary.places.slice(0, 30),
-          knowledgeChunks: retrievedChunks.map((c) => ({
-            index: c.index,
-            title: c.title,
-            heading: c.heading,
-            sourceName: c.sourceName,
-            reviewDate: c.reviewDate,
-            text: c.text,
-          })),
-          signal: abortController.signal,
-        },
-        {
-          onDelta: (text) => {
-            if (!res.writableEnded) {
-              writeSseEvent(res, 'delta', { text });
-            }
-          },
-          onUsage: (tokenUsage) => {
-            recordTokenUsage({
-              key: caller.key,
-              tier: caller.tier,
-              uid: caller.uid,
-              email: caller.email,
-              model: provider.modelName,
-              route: 'chat',
-              ...tokenUsage,
-            });
-          },
-          onComplete: (fullText) => {
-            if (!res.writableEnded) {
-              writeSseEvent(res, 'done', {
-                length: fullText.length,
-                usage: getUsageSnapshot(caller.key, caller.tier),
-              });
-              res.end();
-            }
-          },
-        },
-      );
-    } catch (error) {
-      // Refund quota if the upstream AI call failed before completing
-      refundMessageQuota(caller.key);
-      const safeMsg = scrubServerLog(error);
-      console.error('AI stream error:', safeMsg);
-      recordMonitoringError({
-        source: 'server',
-        route: '/api/chat/stream',
-        name: error instanceof Error ? error.name : 'ChatStreamError',
-        message: safeMsg || 'AI chat stream failed',
-      });
-      const mapped = getFriendlyGeminiError(error);
-      if (!res.writableEnded) {
-        writeSseEvent(res, 'error', {
-          status: mapped.status,
-          message: mapped.message,
-          usage: getUsageSnapshot(caller.key, caller.tier),
-        });
-        res.end();
-      }
-    }
+    writeSseEvent(res, 'delta', { text: validated.text });
+    writeSseEvent(res, 'done', {
+      length: validated.text.length,
+      usage: getUsageSnapshot(caller.key, caller.tier),
+    });
+    res.end();
   });
 
   app.all('/api/*', (req: Request, res: Response) => {

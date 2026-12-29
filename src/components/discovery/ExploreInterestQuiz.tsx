@@ -142,13 +142,13 @@ export function ExploreInterestQuiz({
     return (
       <section
         aria-label="Your selected travel vibes"
-        className="bg-white dark:bg-[#24221D] rounded-2xl border border-[#D8C5A5] dark:border-[#3A352C] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        className="bg-white dark:bg-[#161411] rounded-2xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
         <div className="space-y-1 min-w-0">
-          <div className="text-xs font-medium text-[#8A6D3B] dark:text-[#C5A46D]">
+          <div className="text-xs font-medium text-[#8A6D3B] dark:text-[#D6AD65]">
             Your Travel Vibe Profile
           </div>
-          <div className="font-serif text-xl font-bold text-[#292722] dark:text-[#F6F0E5]">
+          <div className="font-serif text-xl font-bold text-[#292722] dark:text-[#F3EFE8]">
             {selectedLabels.length > 0 ? selectedLabels.join(' · ') : 'Showing all Karnataka vibes'}
           </div>
           <p className="text-xs text-[#292722]/65 dark:text-[#F6F0E5]/65 tabular-nums">
@@ -162,7 +162,7 @@ export function ExploreInterestQuiz({
         <button
           type="button"
           onClick={handleRetakeClick}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#171612] border border-[#D8C5A5] dark:border-[#3A352C] text-xs font-semibold hover:border-[#C5A46D] transition-colors shrink-0 whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#F6F0E5] dark:bg-[#11100E]/86 border border-[#D8C5A5] dark:border-[#D6AD65]/22 text-xs font-semibold hover:border-[#C5A46D] transition-colors shrink-0 whitespace-nowrap"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Edit Vibes</span>
@@ -178,12 +178,12 @@ export function ExploreInterestQuiz({
   return (
     <section
       aria-label="Travel vibe quiz"
-      className="bg-white dark:bg-[#24221D] rounded-3xl border border-[#D8C5A5] dark:border-[#3A352C] p-5 sm:p-8 space-y-6"
+      className="bg-white dark:bg-[#161411] rounded-3xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 p-5 sm:p-8 space-y-6"
     >
       {/* Top Progress Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#8A6D3B] dark:text-[#C5A46D] tabular-nums">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#8A6D3B] dark:text-[#D6AD65] tabular-nums">
             <span>Step {stepIndex + 1} of {VIBE_QUIZ_STEPS.length}</span>
             <span aria-hidden="true">·</span>
             <span>{currentStep.title}</span>
@@ -194,7 +194,7 @@ export function ExploreInterestQuiz({
               </>
             )}
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#292722] dark:text-[#F6F0E5] text-balance">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#292722] dark:text-[#F3EFE8] text-balance">
             {currentStep.prompt}
           </h2>
           <p className="text-xs sm:text-sm text-[#292722]/70 dark:text-[#F6F0E5]/70">
@@ -206,7 +206,7 @@ export function ExploreInterestQuiz({
         <button
           type="button"
           onClick={onComplete}
-          className="text-xs font-semibold text-[#8A6D3B] dark:text-[#C5A46D] hover:underline self-start sm:self-center whitespace-nowrap min-h-[40px] px-2"
+          className="text-xs font-semibold text-[#8A6D3B] dark:text-[#D6AD65] hover:underline self-start sm:self-center whitespace-nowrap min-h-[40px] px-2"
         >
           Skip to places →
         </button>
@@ -272,11 +272,11 @@ export function ExploreInterestQuiz({
                   className={`group relative aspect-[4/3] w-full rounded-2xl overflow-hidden text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#24221D] active:scale-[0.985] ${
                     active
                       ? 'ring-2 ring-[#C5A46D] ring-offset-2 ring-offset-white dark:ring-offset-[#24221D]'
-                      : 'border border-[#D8C5A5]/70 dark:border-[#3A352C] hover:border-[#C5A46D]'
+                      : 'border border-[#D8C5A5]/70 dark:border-[#D6AD65]/22 hover:border-[#C5A46D]'
                   }`}
                 >
                   {photosLoading && !photo ? (
-                    <div className="w-full h-full bg-[#EFE6D5] dark:bg-[#171612] taverse-skeleton-shimmer" />
+                    <div className="w-full h-full bg-[#EFE6D5] dark:bg-[#11100E]/86 taverse-skeleton-shimmer" />
                   ) : safeImg ? (
                     <img
                       src={safeImg}
@@ -335,7 +335,7 @@ export function ExploreInterestQuiz({
                             href={licenseUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline hover:text-[#8A6D3B] dark:hover:text-[#C5A46D]"
+                            className="underline hover:text-[#8A6D3B] dark:hover:text-[#F6D18A]"
                           >
                             {photo.license}
                           </a>
@@ -350,7 +350,7 @@ export function ExploreInterestQuiz({
                         href={sourcePage}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline hover:text-[#8A6D3B] dark:hover:text-[#C5A46D]"
+                        className="underline hover:text-[#8A6D3B] dark:hover:text-[#F6D18A]"
                       >
                         Wikimedia Commons
                       </a>
@@ -366,12 +366,12 @@ export function ExploreInterestQuiz({
       </AnimatePresence>
 
       {/* Footer Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#3A352C]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D8C5A5]/50 dark:border-[#D6AD65]/22">
         <button
           type="button"
           disabled={isFirstStep}
           onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#3A352C] bg-[#F6F0E5]/60 dark:bg-[#171612] text-xs font-semibold hover:border-[#C5A46D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D8C5A5] dark:border-[#D6AD65]/22 bg-[#F6F0E5]/60 dark:bg-[#11100E]/86 text-xs font-semibold hover:border-[#C5A46D] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back</span>

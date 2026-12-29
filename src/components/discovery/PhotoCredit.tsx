@@ -45,7 +45,7 @@ export function PhotoCredit({ destination, variant = 'subtle' }: PhotoCreditProp
   const linkClass =
     variant === 'overlay'
       ? 'underline decoration-white/50 hover:text-white transition-colors'
-      : 'underline decoration-[#8A6D3B]/40 dark:decoration-[#C5A46D]/40 hover:text-[#8A6D3B] dark:hover:text-[#C5A46D] transition-colors';
+      : 'underline decoration-[#8A6D3B]/40 dark:decoration-[#C5A46D]/40 hover:text-[#8A6D3B] dark:hover:text-[#F6D18A] transition-colors';
 
   const hasStructured = Boolean(author || license || sourcePage || provider);
 

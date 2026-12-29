@@ -20,9 +20,49 @@
   }
 
   .dark body {
-    background-color: #141416;
-    color: #F4F4F5;
+    background-color: #080807;
+    color: #F3EFE8;
   }
+}
+
+/* Sleek obsidian & champagne scrollbars across desktop browsers */
+.dark {
+  scrollbar-color: rgba(214, 173, 101, 0.28) rgba(8, 8, 7, 0.6);
+  scrollbar-width: thin;
+}
+
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: rgba(8, 8, 7, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(214, 173, 101, 0.26);
+  border-radius: 9999px;
+  border: 2px solid rgba(8, 8, 7, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 173, 101, 0.45);
+}
+
+/* Unified obsidian glass surface helpers */
+.dark .taverse-glass {
+  background-color: rgba(17, 16, 14, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(214, 173, 101, 0.18);
+}
+
+.dark .taverse-glass-strong {
+  background-color: rgba(14, 13, 11, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(214, 173, 101, 0.26);
 }
 
 /* Freeze element-level CSS transitions briefly during root View Transition capture so every surface snaps cleanly into the radial snapshot without color lag */
@@ -253,6 +293,87 @@ html.taverse-theme-switching *::after {
   transform: scaleX(1);
 }
 
+@keyframes taverse-silk-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-1.5%, 0px, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, -6px, 0);
+  }
+}
+
+@keyframes taverse-silk-drift-b {
+  0%,
+  100% {
+    transform: translate3d(1.2%, 4px, 0);
+  }
+  50% {
+    transform: translate3d(-1.6%, -4px, 0);
+  }
+}
+
+@keyframes taverse-compass-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes taverse-scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  65% {
+    transform: translateY(8px);
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes taverse-plane-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(6px, -4px, 0) rotate(-12deg);
+  }
+}
+
+.taverse-silk-drift-a {
+  animation: taverse-silk-drift-a 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.taverse-silk-drift-b {
+  animation: taverse-silk-drift-b 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.taverse-compass-sway {
+  transform-origin: center;
+  animation: taverse-compass-sway 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.taverse-scroll-dot {
+  animation: taverse-scroll-dot 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.taverse-plane-float {
+  animation: taverse-plane-float 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -267,6 +388,11 @@ html.taverse-theme-switching *::after {
   .taverse-breathe,
   .taverse-orb-1,
   .taverse-orb-2,
+  .taverse-silk-drift-a,
+  .taverse-silk-drift-b,
+  .taverse-compass-sway,
+  .taverse-scroll-dot,
+  .taverse-plane-float,
   .taverse-wave-bar,
   .taverse-mic-ring,
   .taverse-heart-pop,

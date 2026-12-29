@@ -56,3 +56,20 @@ export interface SettlementTransfer {
   toName: string;
   amount: number;
 }
+
+export type SettlementStatus = 'paid' | 'pending';
+
+export interface GroupSettlement {
+  id: string;
+  groupId: string;
+  ownerId: string;
+  fromMemberId: string;
+  toMemberId: string;
+  amount: number;
+  status: SettlementStatus;
+  note: string;
+  settledAt: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
