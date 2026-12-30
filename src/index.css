@@ -5,10 +5,22 @@
 @layer base {
   :root {
     color-scheme: light;
+    --taverse-gold-rim-peak: #9A6D2E;
+    --taverse-gold-rim-bright: #B88432;
+    --taverse-gold-rim-mid: #C89B4B;
+    --taverse-gold-rim-deep: #7D541D;
+    --taverse-gold-spark-core: #8B5E1D;
+    --taverse-gold-spark-glow: rgba(166, 117, 43, 0.72);
   }
 
   .dark {
     color-scheme: dark;
+    --taverse-gold-rim-peak: #F6D18A;
+    --taverse-gold-rim-bright: #E5BE74;
+    --taverse-gold-rim-mid: #C5A46D;
+    --taverse-gold-rim-deep: #9A6D2E;
+    --taverse-gold-spark-core: #F6D18A;
+    --taverse-gold-spark-glow: rgba(214, 173, 101, 0.45);
   }
 
   body {
@@ -313,6 +325,16 @@ html.taverse-theme-switching *::after {
   }
 }
 
+@keyframes taverse-silk-drift-c {
+  0%,
+  100% {
+    transform: translate3d(-1%, 3px, 0);
+  }
+  50% {
+    transform: translate3d(1.4%, -5px, 0);
+  }
+}
+
 @keyframes taverse-compass-sway {
   0%,
   100% {
@@ -358,6 +380,11 @@ html.taverse-theme-switching *::after {
   will-change: transform;
 }
 
+.taverse-silk-drift-c {
+  animation: taverse-silk-drift-c 24s ease-in-out infinite;
+  will-change: transform;
+}
+
 .taverse-compass-sway {
   transform-origin: center;
   animation: taverse-compass-sway 22s ease-in-out infinite;
@@ -390,6 +417,7 @@ html.taverse-theme-switching *::after {
   .taverse-orb-2,
   .taverse-silk-drift-a,
   .taverse-silk-drift-b,
+  .taverse-silk-drift-c,
   .taverse-compass-sway,
   .taverse-scroll-dot,
   .taverse-plane-float,

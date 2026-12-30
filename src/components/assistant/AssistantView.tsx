@@ -646,7 +646,7 @@ export function AssistantView({
   const isProcessingVoice = voiceState === 'processing';
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#FCFCFA] dark:bg-[#080807]">
+    <div className="flex-1 flex flex-col min-h-0 bg-transparent">
       {/* Scrollable Conversation Thread */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6">
         <div className="max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
@@ -731,7 +731,7 @@ export function AssistantView({
                     transition={{ duration: 0.24, ease: EASE_LUXURY }}
                     className="flex justify-end"
                   >
-                    <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 bg-[#F0EFE9] dark:bg-[#161411] text-[#18181B] dark:text-[#F3EFE8] text-[15px] leading-relaxed">
+                    <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 bg-[#F0EFE9]/88 dark:bg-[#161411]/80 backdrop-blur-md border border-[#18181B]/8 dark:border-[#D6AD65]/20 text-[#18181B] dark:text-[#F3EFE8] text-[15px] leading-relaxed">
                       <SafeMessageText content={msg.content} />
                     </div>
                   </motion.div>
@@ -770,6 +770,7 @@ export function AssistantView({
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.28, ease: EASE_LUXURY }}
+                        className="rounded-2xl bg-white/78 dark:bg-[#11100E]/74 backdrop-blur-md border border-[#18181B]/8 dark:border-[#D6AD65]/16 px-4 py-3.5"
                       >
                         <SafeMessageText content={msg.content} />
                       </motion.div>
@@ -781,7 +782,7 @@ export function AssistantView({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.25, ease: EASE_LUXURY }}
-                      className="rounded-xl bg-[#F4F3EF]/80 dark:bg-[#11100E]/86 border border-[#18181B]/10 dark:border-[#D6AD65]/18 px-3.5 py-2.5 space-y-1.5"
+                      className="rounded-xl bg-[#F4F3EF]/82 dark:bg-[#11100E]/78 backdrop-blur-md border border-[#18181B]/10 dark:border-[#D6AD65]/18 px-3.5 py-2.5 space-y-1.5"
                     >
                       <div className="flex items-center gap-1.5 text-xs font-medium text-[#9A6D2E] dark:text-[#D6AD65]">
                         <BookOpen className="w-3.5 h-3.5" />
@@ -961,7 +962,7 @@ export function AssistantView({
       </div>
 
       {/* Bottom Floating Composer Dock */}
-      <div className="shrink-0 px-3 sm:px-6 pb-3 pt-2 bg-gradient-to-t from-[#FCFCFA] via-[#FCFCFA] to-transparent dark:from-[#141416] dark:via-[#141416]">
+      <div className="shrink-0 px-3 sm:px-6 pb-3 pt-2 bg-gradient-to-t from-[#FCFCFA]/72 via-[#FCFCFA]/28 to-transparent dark:from-[#080807]/68 dark:via-[#080807]/26">
         <div className="max-w-3xl mx-auto space-y-2">
           {!canPersist && !user && (
             <div className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#F4F3EF] dark:bg-[#11100E]/86 border border-[#18181B]/8 dark:border-[#D6AD65]/14 text-xs text-[#52525B] dark:text-[#A6A19A]">

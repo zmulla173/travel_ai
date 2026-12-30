@@ -728,8 +728,8 @@ export default function App() {
               <header
                 className={`sticky top-0 z-30 w-full transition-all duration-300 ${
                   heroScrolled
-                    ? 'bg-[#FCFCFA]/84 dark:bg-[#080807]/82 backdrop-blur-md border-b border-[#18181B]/10 dark:border-[#D6AD65]/18 shadow-[0_6px_28px_-18px_rgba(8,8,7,0.55)]'
-                    : 'bg-transparent border-b border-[#18181B]/8 dark:border-[#D6AD65]/14'
+                    ? 'bg-[#FCFCFA]/78 dark:bg-[#080807]/68 backdrop-blur-md border-b border-[#18181B]/10 dark:border-[#D6AD65]/22 shadow-[0_6px_28px_-18px_rgba(8,8,7,0.55)]'
+                    : 'bg-transparent border-b border-[#18181B]/8 dark:border-[#D6AD65]/16'
                 }`}
               >
                 <div className="px-6 lg:px-10 h-16 flex items-center justify-between gap-8 max-w-7xl w-full mx-auto">
@@ -1046,7 +1046,7 @@ export default function App() {
                     animate={{ width: 260, opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.24, ease: EASE_LUXURY }}
-                    className="relative z-10 hidden lg:flex shrink-0 flex-col overflow-hidden bg-[#F4F3EF]/85 dark:bg-[#0B0A08]/80 backdrop-blur-xl border-r border-[#18181B]/8 dark:border-[#D6AD65]/16"
+                    className="relative z-10 hidden lg:flex shrink-0 flex-col overflow-hidden bg-[#F4F3EF]/72 dark:bg-[#0B0A08]/64 backdrop-blur-xl border-r border-[#18181B]/8 dark:border-[#D6AD65]/18"
                   >
                     <div className="w-[260px] h-full flex flex-col">
                       {renderSidebarContent(false)}
@@ -1086,7 +1086,7 @@ export default function App() {
 
           {/* Main Column */}
           <div className="relative z-10 flex-1 flex flex-col min-w-0 h-full">
-            <header className="h-14 shrink-0 px-4 sm:px-6 border-b border-[#18181B]/8 dark:border-[#D6AD65]/16 bg-[#FCFCFA]/82 dark:bg-[#080807]/72 backdrop-blur-xl flex items-center justify-between gap-4">
+            <header className="h-14 shrink-0 px-4 sm:px-6 border-b border-[#18181B]/8 dark:border-[#D6AD65]/18 bg-[#FCFCFA]/74 dark:bg-[#080807]/60 backdrop-blur-xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
